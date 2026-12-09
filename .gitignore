@@ -13,3 +13,5 @@ bin/
 .project
 *.log
 scripts/*.log
+
+javac.*.args

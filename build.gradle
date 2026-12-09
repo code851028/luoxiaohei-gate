@@ -66,7 +66,24 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-    // 国内镜像优先；Forge 官方兜底
+    // 官方源在前：GitHub Actions 在海外，官方源最稳；
+    // 国内镜像在后兜底（本地开发时如遇官方源慢，可自行调换顺序）。
+    //
+    // 历史教训：阿里云曾对 net.minecraftforge:unsafe:0.2.0 返回 502，
+    // Gradle 遇到 5xx 会直接判失败而不会继续找下一个仓库，
+    // 所以「镜像在前」会让一次镜像抖动变成整个构建失败。
+    maven {
+        name = 'Forge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'Minecraft Libraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+    maven {
+        name = 'BMCLAPI Forge'
+        url = 'https://bmclapi2.bangbang93.com/maven'
+    }
     maven {
         name = 'Aliyun Public'
         url = 'https://maven.aliyun.com/repository/public'
@@ -74,18 +91,6 @@ repositories {
     maven {
         name = 'Aliyun Central'
         url = 'https://maven.aliyun.com/repository/central'
-    }
-    maven {
-        name = 'BMCLAPI Forge'
-        url = 'https://bmclapi2.bangbang93.com/maven'
-    }
-    maven {
-        name = 'Minecraft Libraries'
-        url = 'https://libraries.minecraft.net/'
-    }
-    maven {
-        name = 'Forge'
-        url = 'https://maven.minecraftforge.net/'
     }
     mavenCentral()
 }
