@@ -31,11 +31,8 @@ public class MetalShardRenderer extends EntityRenderer<MetalShardEntity> {
     /** 飞行时的自转角速度。 */
     private static final float FLY_SPIN = 42.0F;
 
-    private final net.minecraft.client.renderer.entity.ItemRenderer itemRenderer;
-
     public MetalShardRenderer(final EntityRendererProvider.Context context) {
         super(context);
-        this.itemRenderer = net.minecraft.client.Minecraft.getInstance().getItemRenderer();
         this.shadowRadius = 0.0F;
     }
 
@@ -58,9 +55,12 @@ public class MetalShardRenderer extends EntityRenderer<MetalShardEntity> {
         final float scale = entity.state() == MetalShardEntity.STATE_FLYING ? 1.15F : 1.0F;
         pose.scale(scale, scale, scale);
 
-        this.itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND,
-                15728880, OverlayTexture.NO_OVERLAY, pose, buffers,
-                entity.level(), entity.getId());
+        // 渲染器是在 Minecraft 构造中途注册的，那时 ItemRenderer 还不一定存在，
+        // 所以在真正画的时候再取，避免 NPE。
+        net.minecraft.client.Minecraft.getInstance().getItemRenderer()
+                .renderStatic(stack, ItemDisplayContext.GROUND,
+                        15728880, OverlayTexture.NO_OVERLAY, pose, buffers,
+                        entity.level(), entity.getId());
 
         pose.popPose();
         super.render(entity, entityYaw, partialTick, pose, buffers, packedLight);
