@@ -92,9 +92,8 @@ public final class TeleportWork implements LingWork {
 
         player.teleportTo(dest.x, dest.y, dest.z);
         player.fallDistance = 0.0F;
-        if (ctx.level() instanceof net.minecraft.server.level.ServerLevel level) {
-            WorkVisuals.teleport(level, from, dest);
-        }
+        // ctx.level() 本来就是 ServerLevel，不需要再 instanceof
+        WorkVisuals.teleport(ctx.level(), from, dest);
         return LingWorkResult.ok(cost);
     }
 
