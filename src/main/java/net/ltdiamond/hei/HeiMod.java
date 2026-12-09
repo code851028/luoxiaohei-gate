@@ -1,6 +1,7 @@
 package net.ltdiamond.hei;
 
 import net.ltdiamond.hei.config.HeiGameRules;
+import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.registry.HeiRegistries;
 import net.ltdiamond.hei.work.LingWorkRegistry;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -33,6 +34,9 @@ public final class HeiMod {
 
         // 所有 DeferredRegister 统一挂载
         HeiRegistries.register(modBus);
+
+        // 网络通道
+        HeiNetwork.register();
 
         modBus.addListener(this::commonSetup);
 

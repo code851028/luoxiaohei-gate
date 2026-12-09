@@ -1,0 +1,36 @@
+package net.ltdiamond.hei.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.ltdiamond.hei.HeiMod;
+import net.minecraft.client.KeyMapping;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * 客户端按键。
+ *
+ * <p>M1 只有两个键：施法与查看感知（感知的客户端表现后续补）。
+ * 金系的金属片模式键（V/R/X/F/G/H）在 M2 随实体一起接入。</p>
+ */
+@Mod.EventBusSubscriber(modid = HeiMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class HeiKeyMappings {
+
+    /** 施放当前选中的灵做功。 */
+    public static final KeyMapping CAST_WORK = new KeyMapping(
+            "key.hei.cast",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            "key.categories.hei"
+    );
+
+    private HeiKeyMappings() {
+    }
+
+    @SubscribeEvent
+    public static void onRegister(final RegisterKeyMappingsEvent event) {
+        event.register(CAST_WORK);
+    }
+}

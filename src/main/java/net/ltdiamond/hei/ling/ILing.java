@@ -55,6 +55,11 @@ public interface ILing {
     /** 增加熟练度，自动截断到 0–100。 */
     void addMastery(net.minecraft.resources.ResourceLocation key, float delta);
 
+    /** 当前选中的灵做功 id（空串表示未选）。 */
+    String getSelectedWork();
+
+    void setSelectedWork(String workId);
+
     CompoundTag save();
 
     void load(CompoundTag tag);

@@ -1,9 +1,11 @@
 package net.ltdiamond.hei.work.impl;
 
+import net.ltdiamond.hei.HeiConfig;
+import net.ltdiamond.hei.ling.ILing;
+import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.work.LingWork;
 import net.ltdiamond.hei.work.LingWorkContext;
 import net.ltdiamond.hei.work.LingWorkResult;
-import net.ltdiamond.hei.HeiConfig;
 import net.ltdiamond.hei.work.School;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,16 +16,34 @@ import net.minecraft.world.phys.Vec3;
  * 传送（空间系）。
  *
  * <p>原作：传送是空间系最基本的施展方法，在一定距离内从一个位置瞬间移动到另一个位置。
- * 本模组把「距离」交给熟练度决定：{@code 6 + 8 × 熟练度} 格，上限 14 格。</p>
+ * 小黑可以传送 50 米，宿诃能传送 200 米——两人都练了很久；
+ * 而且<b>小黑不需要依赖视觉</b>就能把传送门放对位置。</p>
  *
- * <p>因为传送是「开一道门」而非「飞行」，它<b>允许穿过薄墙</b>；
- * 但落点必须是可站立的空间，否则按步回退，避免卡墙与窒息。</p>
+ * <p>因此本模组：</p>
+ * <ul>
+ *     <li>距离由<b>空间大小与熟练度</b>共同决定，不是固定值；</li>
+ *     <li><b>不做视线判定</b>——传送是「开门」，门后是什么不影响能不能开；</li>
+ *     <li>只要求落点可以站立，否则按步回退，避免卡墙与窒息。</li>
+ * </ul>
+ *
+ * <p>距离公式（格）：{@code 4 + 半径 × (0.5 + 1.0 × 熟练度)}，上限 128 格。</p>
+ * <pre>
+ *   半径 4、熟练度 0     → 6 格
+ *   半径 24、熟练度 1.0  → 40 格
+ *   半径 48、熟练度 1.0  → 76 格（小黑级）
+ * </pre>
+ * <p>宿诃级的 200 米超出玩家上限，属于传说人物，不做进数值。</p>
  */
 public final class TeleportWork implements LingWork {
 
-    private static final double BASE_DISTANCE = 6.0D;
-    private static final double MASTERY_DISTANCE = 8.0D;
-    private static final double MAX_DISTANCE = 14.0D;
+    /** 基础距离（格）。 */
+    private static final double BASE_DISTANCE = 4.0D;
+    /** 每点空间半径提供的基础距离。 */
+    private static final double RADIUS_FACTOR = 0.5D;
+    /** 熟练度对半径系数的放大。 */
+    private static final double MASTERY_FACTOR = 1.0D;
+    /** 距离上限（格）。 */
+    private static final double MAX_DISTANCE = 128.0D;
 
     @Override
     public School school() {
@@ -74,8 +94,12 @@ public final class TeleportWork implements LingWork {
         return LingWorkResult.ok(cost);
     }
 
+    /** 距离 = 基础 + 半径 × (0.5 + 熟练掌握度)，封顶 128。 */
     private static double distance(final LingWorkContext ctx) {
-        return Math.min(MAX_DISTANCE, BASE_DISTANCE + MASTERY_DISTANCE * ctx.mastery01());
+        final ILing ling = ctx.player().getCapability(LingCapability.LING).orElse(null);
+        final int radius = ling == null ? 4 : ling.getRadius();
+        final double factor = RADIUS_FACTOR + MASTERY_FACTOR * ctx.mastery01();
+        return Math.min(MAX_DISTANCE, BASE_DISTANCE + radius * factor);
     }
 
     private static boolean isStandable(final LingWorkContext ctx, final Vec3 point) {

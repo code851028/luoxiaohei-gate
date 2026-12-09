@@ -1,5 +1,8 @@
 {
   "itemGroup.hei.main": "众生之门",
+  "key.categories.hei": "众生之门",
+  "key.hei.cast": "施放做功",
+  "hud.hei.no_work": "先用 /hei select <id> 选择一项做功",
 
   "school.hei.yuling": "御灵系",
   "school.hei.suoyu": "锁御系",

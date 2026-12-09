@@ -1,5 +1,8 @@
 {
   "itemGroup.hei.main": "Gate of All Beings",
+  "key.categories.hei": "Gate of All Beings",
+  "key.hei.cast": "Cast Work",
+  "hud.hei.no_work": "Select a work first: /hei select <id>",
 
   "school.hei.yuling": "Spirit-Mastery",
   "school.hei.suoyu": "Artifact-Binding",

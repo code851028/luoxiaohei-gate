@@ -26,6 +26,7 @@ public class LingData implements ILing, INBTSerializable<CompoundTag> {
     private Race race = Race.HUMAN;
     private Element element = Element.METAL;
     private boolean spaceAffinity = false;
+    private String selectedWork = "";
     private float ling;
     private int radius = DEFAULT_RADIUS;
     private int radiusCap = DEFAULT_RADIUS_CAP;
@@ -107,12 +108,23 @@ public class LingData implements ILing, INBTSerializable<CompoundTag> {
     }
 
     @Override
+    public String getSelectedWork() {
+        return this.selectedWork;
+    }
+
+    @Override
+    public void setSelectedWork(final String workId) {
+        this.selectedWork = workId == null ? "" : workId;
+    }
+
+    @Override
     public CompoundTag save() {
         final CompoundTag tag = new CompoundTag();
         tag.putInt("v", DATA_VERSION);
         tag.putString("race", this.race.name());
         tag.putString("element", this.element.name());
         tag.putBoolean("spaceAffinity", this.spaceAffinity);
+        tag.putString("selectedWork", this.selectedWork);
         tag.putFloat("ling", this.ling);
         tag.putInt("radius", this.radius);
         tag.putInt("radiusCap", this.radiusCap);
@@ -142,6 +154,9 @@ public class LingData implements ILing, INBTSerializable<CompoundTag> {
         }
         if (tag.contains("spaceAffinity")) {
             this.spaceAffinity = tag.getBoolean("spaceAffinity");
+        }
+        if (tag.contains("selectedWork")) {
+            this.selectedWork = tag.getString("selectedWork");
         }
         if (tag.contains("ling")) {
             this.ling = tag.getFloat("ling");

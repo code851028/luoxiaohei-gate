@@ -1,7 +1,12 @@
 package net.ltdiamond.hei.ling;
 
 import net.ltdiamond.hei.HeiMod;
+import net.ltdiamond.hei.network.HeiNetwork;
+import net.ltdiamond.hei.network.packet.SyncLingPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -27,6 +32,40 @@ public final class LingEvents {
         if (event.getObject() instanceof Player) {
             event.addCapability(KEY, new LingCapability.Provider());
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(final TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.tickCount % 20 == 0) {
+            syncTo(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            syncTo(player);
+        }
+    }
+
+    /** 把灵数据同步给客户端（HUD 用）。 */
+    public static void syncTo(final ServerPlayer player) {
+        final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+        if (ling == null) {
+            return;
+        }
+        HeiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new SyncLingPacket(
+                        ling.getLing(),
+                        ling.getMaxLing(),
+                        ling.getRadius(),
+                        ling.getRadiusCap(),
+                        ling.getElement().name(),
+                        ling.getSelectedWork()
+                ));
     }
 
     @SubscribeEvent

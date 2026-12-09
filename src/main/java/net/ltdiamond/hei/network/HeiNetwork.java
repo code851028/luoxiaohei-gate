@@ -1,0 +1,43 @@
+package net.ltdiamond.hei.network;
+
+import net.ltdiamond.hei.HeiMod;
+import net.ltdiamond.hei.network.packet.CastWorkPacket;
+import net.ltdiamond.hei.network.packet.SyncLingPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+/**
+ * 网络通道。
+ *
+ * <p>约定：</p>
+ * <ul>
+ *     <li>频道 {@code hei:main}，协议版本随破坏性变更递增；</li>
+ *     <li>客户端只发<b>意图</b>（做哪个功），坐标与伤害一律由服务端计算；</li>
+ *     <li>新增包：在 {@link #register()} 里追加一行，id 保持递增。</li>
+ * </ul>
+ */
+public final class HeiNetwork {
+
+    /** 协议版本：改动包结构时 +1。 */
+    public static final String PROTOCOL = "1";
+
+    public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
+            .named(new ResourceLocation(HeiMod.MOD_ID, "main"))
+            .networkProtocolVersion(() -> PROTOCOL)
+            .clientAcceptedVersions(PROTOCOL::equals)
+            .serverAcceptedVersions(PROTOCOL::equals)
+            .simpleChannel();
+
+    private HeiNetwork() {
+    }
+
+    public static void register() {
+        int id = 0;
+        CHANNEL.registerMessage(id++, CastWorkPacket.class,
+                CastWorkPacket::encode, CastWorkPacket::decode, CastWorkPacket::handle);
+        CHANNEL.registerMessage(id++, SyncLingPacket.class,
+                SyncLingPacket::encode, SyncLingPacket::decode, SyncLingPacket::handle);
+        HeiMod.LOGGER.debug("[hei] 网络通道已注册（协议 {}，{} 个包）", PROTOCOL, id);
+    }
+}

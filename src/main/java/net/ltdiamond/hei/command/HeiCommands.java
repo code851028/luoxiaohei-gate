@@ -121,7 +121,25 @@ public final class HeiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal("[hei] 种族设为 " + race.name()), false);
                                     return 1;
                                 })))
-                .then(Commands.literal("element")
+                .then(Commands.literal("select")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    final ILing ling = lingOf(ctx.getSource());
+                                    if (ling == null) {
+                                        return 0;
+                                    }
+                                    final String raw = StringArgumentType.getString(ctx, "id");
+                                    final ResourceLocation id = raw.contains(":")
+                                            ? ResourceLocation.tryParse(raw)
+                                            : ResourceLocation.tryParse(HeiMod.MOD_ID + ":" + raw);
+                                    if (id == null || LingWorkRegistry.byId(id).isEmpty()) {
+                                        ctx.getSource().sendFailure(Component.literal("[hei] 未找到做功：" + raw));
+                                        return 0;
+                                    }
+                                    ling.setSelectedWork(id.toString());
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[hei] 当前做功：" + id), false);
+                                    return 1;
+                                })))                .then(Commands.literal("element")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
                                     final ILing ling = lingOf(ctx.getSource());
