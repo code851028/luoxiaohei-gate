@@ -63,9 +63,6 @@ gradlew.bat build
 IDEA：Gradle user home 指向 ASCII 路径，Gradle JVM 选 JDK 17。
 详见 [构建与网络](docs/07-构建与网络.md)。
 
-> 本机若仍处于 DSH 沙箱会话中，Java 会被拦截文件访问检查，构建必然失败；
-> 请退出 DSH 后用普通终端 / IDEA 构建，或使用仓库自带的 GitHub Actions 工作流。
-
 ---
 
 ## 声明
