@@ -2,6 +2,7 @@ package net.ltdiamond.hei.registry;
 
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.entity.PollenBombEntity;
+import net.ltdiamond.hei.metal.MetalShardEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -26,6 +27,15 @@ public final class ModEntities {
                     .clientTrackingRange(4)
                     .updateInterval(10)
                     .build("pollen_bomb"));
+
+    /** 被金系操控的金属片实体。 */
+    public static final RegistryObject<EntityType<MetalShardEntity>> METAL_SHARD =
+            ENTITIES.register("metal_shard", () -> EntityType.Builder
+                    .<MetalShardEntity>of(MetalShardEntity::new, MobCategory.MISC)
+                    .sized(0.3F, 0.3F)
+                    .clientTrackingRange(6)
+                    .updateInterval(2)
+                    .build("metal_shard"));
 
     private ModEntities() {
     }

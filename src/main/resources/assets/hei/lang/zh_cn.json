@@ -49,6 +49,9 @@
   "metal.hei.formation": "编阵",
   "metal.hei.morph": "变形",
   "metal.hei.track": "追踪",
+  "metal.hei.not_metal": "你的主属性不是金系，带不动金属片",
+  "metal.hei.no_shard": "此刻没有悬浮的金属片",
+  "metal.hei.full": "已到操控上限（%s 片）",
 
   "work.hei.fail.target": "没有可作用的目标",
   "work.hei.fail.immovable": "此物不可撼动",

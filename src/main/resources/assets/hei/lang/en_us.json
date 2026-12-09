@@ -49,6 +49,9 @@
   "metal.hei.formation": "Formation",
   "metal.hei.morph": "Morph",
   "metal.hei.track": "Track",
+  "metal.hei.not_metal": "Your element is not Metal - the shards will not answer",
+  "metal.hei.no_shard": "No shard is floating right now",
+  "metal.hei.full": "Control limit reached (%s shards)",
 
   "work.hei.fail.target": "No valid target",
   "work.hei.fail.immovable": "This cannot be moved",

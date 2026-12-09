@@ -4,6 +4,7 @@ import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.item.CleansingItem;
 import net.ltdiamond.hei.item.FangcunBoxItem;
 import net.ltdiamond.hei.item.LingFoodItem;
+import net.ltdiamond.hei.item.MetalShardItem;
 import net.ltdiamond.hei.item.PollenBombItem;
 import net.ltdiamond.hei.item.TimedEssenceItem;
 import net.ltdiamond.hei.item.YuncengTools;
@@ -45,7 +46,8 @@ public final class ModItems {
 
     // ---- 材料与产物 ----
     /** 金属片：金系操控的实体。 */
-    public static final RegistryObject<Item> METAL_SHARD = item("metal_shard");
+    public static final RegistryObject<Item> METAL_SHARD =
+            tool("metal_shard", () -> new MetalShardItem(new Item.Properties().stacksTo(8)));
     /** 云层菌柄：云层菇的产物，可做工具。 */
     public static final RegistryObject<Item> YUNCENG_STEM = item("yunceng_stem");
     /** 风灵果：风灵草引出的灵果。 */
