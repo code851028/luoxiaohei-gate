@@ -139,7 +139,16 @@ public final class HeiCommands {
                                     ling.setSelectedWork(id.toString());
                                     ctx.getSource().sendSuccess(() -> Component.literal("[hei] 当前做功：" + id), false);
                                     return 1;
-                                })))                .then(Commands.literal("element")
+                                })))
+                .then(Commands.literal("space")
+                        .then(Commands.literal("enter").executes(ctx -> {
+                            net.ltdiamond.hei.space.SpaceManager.enter(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(Commands.literal("leave").executes(ctx -> {
+                            net.ltdiamond.hei.space.SpaceManager.leave(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })))                .then(Commands.literal("element")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
                                     final ILing ling = lingOf(ctx.getSource());

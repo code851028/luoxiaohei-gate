@@ -1,0 +1,13 @@
+{
+  "type": "hei:lingzhi_space",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "hei:void_space",
+      "lakes": false,
+      "features": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}
