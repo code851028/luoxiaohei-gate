@@ -99,6 +99,9 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    // 中文 mods.toml 在非 UTF-8 默认编码的机器上会被读坏，显式指定
+    filteringCharset = 'UTF-8'
+
     def replaceProperties = [
             minecraft_version      : mcVersion,
             minecraft_version_range: project.property('minecraft_version_range'),
