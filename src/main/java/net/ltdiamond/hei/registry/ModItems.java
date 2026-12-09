@@ -2,8 +2,11 @@ package net.ltdiamond.hei.registry;
 
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.item.CleansingItem;
+import net.ltdiamond.hei.item.FangcunBoxItem;
 import net.ltdiamond.hei.item.LingFoodItem;
+import net.ltdiamond.hei.item.PollenBombItem;
 import net.ltdiamond.hei.item.TimedEssenceItem;
+import net.ltdiamond.hei.item.YuncengTools;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -56,7 +59,8 @@ public final class ModItems {
     /** 花粉囊：爆菊的采集产物。 */
     public static final RegistryObject<Item> POLLEN_SAC = item("pollen_sac");
     /** 花粉弹：投掷后形成喷嚏云。 */
-    public static final RegistryObject<Item> POLLEN_BOMB = item("pollen_bomb");
+    public static final RegistryObject<Item> POLLEN_BOMB =
+            ITEMS.register("pollen_bomb", () -> new PollenBombItem(new Item.Properties()));
     /** 吠皮：吠皮果的果皮，可做染料。 */
     public static final RegistryObject<Item> FEIPI = item("feipi");
     /** 吠皮果：可食用。 */
@@ -70,7 +74,24 @@ public final class ModItems {
     /** 青灵酒：微醺，回一点灵。 */
     public static final RegistryObject<Item> QINGLING_WINE = lingFood("qingling_wine", 1, 0.1F, 10.0F, MobEffects.CONFUSION, 100);
     /** 方寸盒：方形白色空间的收纳法器。 */
-    public static final RegistryObject<Item> FANGCUN_BOX = item("fangcun_box");
+    public static final RegistryObject<Item> FANGCUN_BOX = tool("fangcun_box", () -> new FangcunBoxItem(new Item.Properties()));
+
+    // ---- 云层工具：铁级，攻速略快（见 YuncengTools） ----
+    public static final RegistryObject<Item> YUNCENG_KNIFE =
+            tool("yunceng_knife", YuncengTools.Knife::new);
+    public static final RegistryObject<Item> YUNCENG_PICK =
+            tool("yunceng_pick", YuncengTools.Pick::new);
+    public static final RegistryObject<Item> YUNCENG_AXE =
+            tool("yunceng_axe", YuncengTools.Axe::new);
+    public static final RegistryObject<Item> YUNCENG_HOE =
+            tool("yunceng_hoe", YuncengTools.Hoe::new);
+    public static final RegistryObject<Item> YUNCENG_SHOVEL =
+            tool("yunceng_shovel", YuncengTools.Shovel::new);
+
+    static {
+        // 直接登记、没走 item() 快捷方式的物品要自己进创造标签页
+        CREATIVE.add(POLLEN_BOMB);
+    }
 
     private ModItems() {
     }
@@ -82,6 +103,13 @@ public final class ModItems {
 
     private static RegistryObject<Item> item(final String name) {
         final RegistryObject<Item> object = ITEMS.register(name, () -> new Item(new Item.Properties()));
+        CREATIVE.add(object);
+        return object;
+    }
+
+    /** 工具类物品：自己造实例，只需给一个工厂。 */
+    private static RegistryObject<Item> tool(final String name, final java.util.function.Supplier<Item> factory) {
+        final RegistryObject<Item> object = ITEMS.register(name, factory);
         CREATIVE.add(object);
         return object;
     }

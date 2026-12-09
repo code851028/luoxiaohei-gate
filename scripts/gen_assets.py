@@ -140,6 +140,46 @@ def draw_box(color):
     return img
 
 
+HANDLE = (112, 82, 52, 255)
+
+
+def draw_tool(kind, color):
+    """16x16 工具贴图：木柄 + 云层金属头。
+
+    统一「柄从左下到右上」的斜向构图，五种工具只换头形，
+    这样放进快捷栏时看起来是同一套东西。
+    """
+    img = new_image()
+    d = ImageDraw.Draw(img)
+    d.line([(3, 13), (9, 7)], fill=HANDLE, width=2)
+    dark = tuple(max(0, c - 45) for c in color[:3]) + (255,)
+    light = tuple(min(255, c + 35) for c in color[:3]) + (255,)
+
+    if kind == "sword":
+        d.line([(7, 9), (14, 2)], fill=color + (255,), width=3)
+        d.line([(8, 9), (14, 3)], fill=light, width=1)   # 刃口高光
+        d.line([(6, 8), (10, 4)], fill=dark, width=1)     # 护手
+    elif kind == "pick":
+        d.polygon([(6, 4), (14, 4), (13, 6), (7, 6)], fill=color + (255,))
+        d.line([(7, 4), (13, 4)], fill=light, width=1)
+        d.point((6, 3), fill=dark)
+        d.point((13, 3), fill=dark)
+    elif kind == "axe":
+        d.polygon([(9, 3), (14, 4), (14, 8), (9, 7)], fill=color + (255,))
+        d.line([(10, 4), (13, 4)], fill=light, width=1)
+        d.point((9, 7), fill=dark)
+    elif kind == "hoe":
+        d.rectangle([9, 3, 14, 5], fill=color + (255,))
+        d.line([(10, 3), (13, 3)], fill=light, width=1)
+        d.point((9, 5), fill=dark)
+    elif kind == "shovel":
+        d.polygon([(10, 2), (14, 5), (10, 9), (9, 5)], fill=color + (255,))
+        d.line([(11, 3), (12, 5)], fill=light, width=1)
+        d.point((10, 8), fill=dark)
+    return img
+
+
+
 PLANTS = [
     ("kaikou_mushroom", "mushroom", (150, 110, 70)),
     ("yunceng_mushroom", "mushroom", (206, 206, 212)),
@@ -167,6 +207,11 @@ ITEMS = [
     ("luan_charm", "talisman", (240, 220, 160)),
     ("qingling_wine", "bottle", (60, 180, 120)),
     ("fangcun_box", "box", (245, 245, 250)),
+    ("yunceng_knife", "sword", (212, 216, 226)),
+    ("yunceng_pick", "pick", (206, 210, 220)),
+    ("yunceng_axe", "axe", (208, 212, 222)),
+    ("yunceng_hoe", "hoe", (204, 208, 218)),
+    ("yunceng_shovel", "shovel", (210, 214, 224)),
 ]
 
 
@@ -231,6 +276,11 @@ DRAWERS = {
     "talisman": draw_talisman,
     "bottle": draw_bottle,
     "box": draw_box,
+    "sword": lambda c: draw_tool("sword", c),
+    "pick": lambda c: draw_tool("pick", c),
+    "axe": lambda c: draw_tool("axe", c),
+    "hoe": lambda c: draw_tool("hoe", c),
+    "shovel": lambda c: draw_tool("shovel", c),
 }
 
 

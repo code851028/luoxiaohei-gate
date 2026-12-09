@@ -95,5 +95,13 @@
   "item.hei.luan_charm": "鸾羽符",
   "item.hei.qingling_wine": "青灵酒",
   "item.hei.fangcun_box": "方寸盒",
-  "harvest.hei.fengling_low": "灵在掌中，却引不动"
+  "harvest.hei.fengling_low": "灵在掌中，却引不动",
+  "entity.hei.pollen_bomb": "花粉弹",
+  "container.hei.fangcun_box": "方寸盒",
+  "item.hei.yunceng_knife": "云层刀",
+  "item.hei.yunceng_pick": "云层镐",
+  "item.hei.yunceng_axe": "云层斧",
+  "item.hei.yunceng_hoe": "云层锄",
+  "item.hei.yunceng_shovel": "云层铲",
+  "item.hei.pollen_bomb.desc": "掷出后炸开一团花粉，能呛得活物站不稳"
 }
