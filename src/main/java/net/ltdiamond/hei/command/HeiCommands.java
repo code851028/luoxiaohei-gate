@@ -139,7 +139,7 @@ public final class HeiCommands {
                                     ling.setElement(element);
                                     ctx.getSource().sendSuccess(() -> Component.literal("[hei] 御灵主属性设为 " + element.name()), false);
                                     return 1;
-                                }))
+                                })))
                 .then(Commands.literal("metal").executes(ctx -> {
                     final ILing ling = lingOf(ctx.getSource());
                     if (ling == null) {

@@ -19,6 +19,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # 语法门禁：不依赖 Minecraft 类路径，10 秒内暴露括号/分号一类的问题，
+      # 免得等 10 分钟的 ForgeGradle 初始化才发现。
+      - name: Syntax check
+        run: |
+          mkdir -p /tmp/syntax
+          files=$(find src/main/java -name '*.java')
+          out=$(javac -encoding UTF-8 -proc:none -nowarn -d /tmp/syntax $files 2>&1 || true)
+          if echo "$out" | grep -qE "error: (expected|illegal start|reached end of file|not a statement|class, interface)"; then
+            echo "$out" | grep -E "error:" | head -50
+            exit 1
+          fi
+          echo "syntax ok"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
