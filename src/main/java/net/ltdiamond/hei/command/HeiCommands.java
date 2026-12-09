@@ -1,0 +1,198 @@
+package net.ltdiamond.hei.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.ltdiamond.hei.HeiMod;
+import net.ltdiamond.hei.config.HeiGameRules;
+import net.ltdiamond.hei.config.HeiSettings;
+import net.ltdiamond.hei.ling.ILing;
+import net.ltdiamond.hei.ling.LingCapability;
+import net.ltdiamond.hei.ling.Perception;
+import net.ltdiamond.hei.ling.Race;
+import net.ltdiamond.hei.metal.MetalControl;
+import net.ltdiamond.hei.metal.MetalControlMode;
+import net.ltdiamond.hei.work.Element;
+import net.ltdiamond.hei.work.LingWork;
+import net.ltdiamond.hei.work.LingWorkExecutor;
+import net.ltdiamond.hei.work.LingWorkRegistry;
+import net.ltdiamond.hei.work.LingWorkResult;
+import net.ltdiamond.hei.work.WorkCooldowns;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameRules;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/**
+ * 调试命令。
+ *
+ * <pre>
+ *   /hei ling                 查看灵力与空间
+ *   /hei perception           查看感知范围与精度
+ *   /hei works                列出所有已注册的灵做功
+ *   /hei work &lt;id&gt;            执行一次做功（id 可省略命名空间，如 lift）
+ *   /hei mastery              查看各类做功的熟练度
+ * </pre>
+ */
+@Mod.EventBusSubscriber(modid = HeiMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class HeiCommands {
+
+    private HeiCommands() {
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(final RegisterCommandsEvent event) {
+        final CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+
+        dispatcher.register(Commands.literal("hei")
+                .then(Commands.literal("ling").executes(ctx -> {
+                    final ILing ling = lingOf(ctx.getSource());
+                    if (ling == null) {
+                        return 0;
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(
+                            "[hei] 灵力 %.1f / %.1f ｜ 空间半径 %d（上限 %d）",
+                            ling.getLing(), ling.getMaxLing(), ling.getRadius(), ling.getRadiusCap()
+                    )), false);
+                    return 1;
+                }))
+                .then(Commands.literal("perception").executes(ctx -> {
+                    final ILing ling = lingOf(ctx.getSource());
+                    if (ling == null) {
+                        return 0;
+                    }
+                    final float precision = Perception.precision(ling);
+                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(
+                            "[hei] 感知半径 %.1f 格 ｜ 精度 %.2f（%s）",
+                            Perception.radius(ling), precision, Perception.tier(precision)
+                    )), false);
+                    return 1;
+                }))
+                .then(Commands.literal("works").executes(ctx -> {
+                    final StringBuilder builder = new StringBuilder("[hei] 已注册做功：");
+                    for (final LingWork work : LingWorkRegistry.all()) {
+                        builder.append(' ').append(LingWorkRegistry.idOf(work));
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.literal(builder.toString()), false);
+                    return 1;
+                }))
+                .then(Commands.literal("work")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    final String raw = StringArgumentType.getString(ctx, "id");
+                                    final ResourceLocation id = raw.contains(":")
+                                            ? ResourceLocation.tryParse(raw)
+                                            : ResourceLocation.tryParse(HeiMod.MOD_ID + ":" + raw);
+                                    if (id == null) {
+                                        ctx.getSource().sendFailure(Component.literal("[hei] 非法 id"));
+                                        return 0;
+                                    }
+                                    final LingWork work = LingWorkRegistry.byId(id).orElse(null);
+                                    if (work == null) {
+                                        ctx.getSource().sendFailure(Component.literal("[hei] 未找到做功：" + id));
+                                        return 0;
+                                    }
+                                    final ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    if (WorkCooldowns.isCooling(player, id)) {
+                                        ctx.getSource().sendFailure(Component.literal("[hei] 冷却中"));
+                                        return 0;
+                                    }
+                                    final LingWorkResult result = LingWorkExecutor.execute(work, player);
+                                    if (!result.success() && result.message() != null) {
+                                        ctx.getSource().sendFailure(result.message());
+                                        return 0;
+                                    }
+                                    return 1;
+                                })))
+                .then(Commands.literal("race")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    final ILing ling = lingOf(ctx.getSource());
+                                    if (ling == null) {
+                                        return 0;
+                                    }
+                                    final Race race = Race.byName(StringArgumentType.getString(ctx, "name"));
+                                    ling.setRace(race);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[hei] 种族设为 " + race.name()), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("element")
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    final ILing ling = lingOf(ctx.getSource());
+                                    if (ling == null) {
+                                        return 0;
+                                    }
+                                    final String raw = StringArgumentType.getString(ctx, "name").toUpperCase(java.util.Locale.ROOT);
+                                    final Element element;
+                                    try {
+                                        element = Element.valueOf(raw);
+                                    } catch (final IllegalArgumentException exception) {
+                                        ctx.getSource().sendFailure(Component.literal("[hei] 未知属性：" + raw));
+                                        return 0;
+                                    }
+                                    ling.setElement(element);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[hei] 御灵主属性设为 " + element.name()), false);
+                                    return 1;
+                                }))
+                .then(Commands.literal("metal").executes(ctx -> {
+                    final ILing ling = lingOf(ctx.getSource());
+                    if (ling == null) {
+                        return 0;
+                    }
+                    final StringBuilder builder = new StringBuilder("[hei] 金系操控");
+                    builder.append(String.format("（熟练度 %.1f，金属片上限 %d）", ling.getMastery(MetalControl.MASTERY_KEY), MetalControl.maxShards(ling.getRadius())));
+                    for (final MetalControlMode mode : MetalControlMode.values()) {
+                        builder.append(String.format(" %s[%s]", mode.id(), mode.unlocked(ling) ? "已领悟" : "未领悟"));
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.literal(builder.toString()), false);
+                    return 1;
+                }))
+                .then(Commands.literal("settings").executes(ctx -> {
+                    final ServerLevel level = ctx.getSource().getLevel();
+                    final GameRules rules = level.getGameRules();
+                    final StringBuilder b = new StringBuilder("[hei] 生效参数（GameRule 优先，0=跟随配置）");
+                    b.append(String.format(" deathTree=%s(r=%d)", HeiSettings.deathTree(level), rules.getInt(HeiGameRules.DEATH_TREE)));
+                    b.append(String.format(" deathTreeHuman=%s(r=%d)", HeiSettings.deathTreeForHumans(level), rules.getInt(HeiGameRules.DEATH_TREE_HUMAN)));
+                    b.append(String.format(" auraScale=%.2f(r=%d)", HeiSettings.auraScale(level), rules.getInt(HeiGameRules.AURA_SCALE)));
+                    b.append(String.format(" spaceAffinity=%.3f(r=%d)", HeiSettings.spaceAffinity(level), rules.getInt(HeiGameRules.SPACE_AFFINITY)));
+                    b.append(String.format(" spaceDestruction=%s(r=%d)", HeiSettings.spaceDestruction(level), rules.getInt(HeiGameRules.SPACE_DESTRUCTION)));
+                    ctx.getSource().sendSuccess(() -> Component.literal(b.toString()), false);
+                    return 1;
+                }))                .then(Commands.literal("mastery").executes(ctx -> {
+                    final ILing ling = lingOf(ctx.getSource());
+                    if (ling == null) {
+                        return 0;
+                    }
+                    final StringBuilder builder = new StringBuilder("[hei] 熟练度");
+                    for (final LingWork work : LingWorkRegistry.all()) {
+                        final ResourceLocation id = LingWorkRegistry.idOf(work);
+                        if (id != null) {
+                            builder.append(String.format(" %s=%.1f", id.getPath(), ling.getMastery(id)));
+                        }
+                    }
+                    builder.append(String.format(" perception=%.1f", ling.getMastery(Perception.MASTERY_KEY)));
+                    ctx.getSource().sendSuccess(() -> Component.literal(builder.toString()), false);
+                    return 1;
+                })));
+    }
+
+    private static ILing lingOf(final CommandSourceStack source) {
+        try {
+            final ServerPlayer player = source.getPlayerOrException();
+            final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+            if (ling == null) {
+                source.sendFailure(Component.literal("[hei] 未找到灵数据"));
+            }
+            return ling;
+        } catch (final Exception exception) {
+            source.sendFailure(Component.literal("[hei] 需要玩家执行"));
+            return null;
+        }
+    }
+}

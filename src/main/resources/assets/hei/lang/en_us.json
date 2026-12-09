@@ -1,0 +1,49 @@
+{
+  "itemGroup.hei.main": "Gate of All Beings",
+
+  "school.hei.yuling": "Spirit-Mastery",
+  "school.hei.suoyu": "Artifact-Binding",
+  "school.hei.zaowu": "Creation",
+  "school.hei.shengling": "Life",
+  "school.hei.xinling": "Mind",
+  "school.hei.kongjian": "Space",
+
+  "element.hei.metal": "Metal",
+  "element.hei.wood": "Wood",
+  "element.hei.water": "Water",
+  "element.hei.fire": "Fire",
+  "element.hei.earth": "Earth",
+
+  "race.hei.yaoling": "Spirit",
+  "race.hei.human": "Human",
+
+  "work.hei.lift": "Lift",
+  "work.hei.cut": "Cut",
+  "work.hei.push": "Push",
+  "work.hei.grow_wood": "Grow Wood",
+  "work.hei.teleport": "Teleport",
+  "work.hei.devour": "Devour",
+  "work.hei.domain": "Domain",
+
+  "metal.hei.launch": "Launch",
+  "metal.hei.recall": "Recall",
+  "metal.hei.guide": "Guided Flight",
+  "metal.hei.formation": "Formation",
+  "metal.hei.morph": "Morph",
+  "metal.hei.track": "Track",
+
+  "work.hei.fail.target": "No valid target",
+  "work.hei.fail.immovable": "This cannot be moved",
+  "work.hei.fail.heavy": "Too heavy to lift",
+  "work.hei.fail.too_hard": "Too hard to cut",
+  "work.hei.fail.complex": "Too complex to move as a whole",
+  "work.hei.fail.blocked": "Destination blocked",
+  "work.hei.fail.space": "No room to grow",
+  "work.hei.fail.ling": "Not enough ling",
+  "work.hei.fail.cooldown": "On cooldown",
+  "work.hei.fail.condition": "Condition not met",
+  "work.hei.fail.nodata": "No ling data",
+  "work.hei.fail.unregistered": "Work not registered",
+
+  "work.hei.devour.done": "Devoured %s blocks"
+}

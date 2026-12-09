@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "罗小黑战记：众生之门"
+authors = "${mod_authors}"
+credits = "${mod_credits}"
+description = '''
+《罗小黑战记》同人模组。
+
+当前阶段 P1「世界地基」：灵、灵气、六大系、灵质空间、原作物件。
+会馆、原作人物、场景与众生之门副本暂未实装。
+
+非官方同人作品，版权归原作者及版权方所有。
+'''
+
+[[dependencies.hei]]
+modId = "forge"
+mandatory = true
+versionRange = "${forge_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hei]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

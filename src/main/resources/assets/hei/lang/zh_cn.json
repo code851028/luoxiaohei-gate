@@ -1,0 +1,49 @@
+{
+  "itemGroup.hei.main": "众生之门",
+
+  "school.hei.yuling": "御灵系",
+  "school.hei.suoyu": "锁御系",
+  "school.hei.zaowu": "造物系",
+  "school.hei.shengling": "生灵系",
+  "school.hei.xinling": "心灵系",
+  "school.hei.kongjian": "空间系",
+
+  "element.hei.metal": "金",
+  "element.hei.wood": "木",
+  "element.hei.water": "水",
+  "element.hei.fire": "火",
+  "element.hei.earth": "土",
+
+  "race.hei.yaoling": "妖精",
+  "race.hei.human": "人类",
+
+  "work.hei.lift": "托物",
+  "work.hei.cut": "切割",
+  "work.hei.push": "推物",
+  "work.hei.grow_wood": "木·生",
+  "work.hei.teleport": "传送",
+  "work.hei.devour": "吞噬",
+  "work.hei.domain": "领域",
+
+  "metal.hei.launch": "发射",
+  "metal.hei.recall": "召回",
+  "metal.hei.guide": "自由引导",
+  "metal.hei.formation": "编阵",
+  "metal.hei.morph": "变形",
+  "metal.hei.track": "追踪",
+
+  "work.hei.fail.target": "没有可作用的目标",
+  "work.hei.fail.immovable": "此物不可撼动",
+  "work.hei.fail.heavy": "太重了，托不起来",
+  "work.hei.fail.too_hard": "切不开",
+  "work.hei.fail.complex": "此物结构复杂，灵无法整体托起",
+  "work.hei.fail.blocked": "落点被挡住",
+  "work.hei.fail.space": "此处没有生长的余地",
+  "work.hei.fail.ling": "灵力不足",
+  "work.hei.fail.cooldown": "尚在冷却",
+  "work.hei.fail.condition": "条件不满足",
+  "work.hei.fail.nodata": "没有灵数据",
+  "work.hei.fail.unregistered": "做功未注册",
+
+  "work.hei.devour.done": "吞入 %s 格"
+}

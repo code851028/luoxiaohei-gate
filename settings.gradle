@@ -1,0 +1,26 @@
+pluginManagement {
+    repositories {
+
+        // BMCLAPI 镜像：Forge 官方源在国内常常只有几十 KB/s，甚至挂起
+        maven {
+            name = 'BMCLAPI Forge'
+            url = 'https://bmclapi2.bangbang93.com/maven'
+        }
+        maven {
+            name = 'Aliyun Gradle Plugin'
+            url = 'https://maven.aliyun.com/repository/gradle-plugin'
+        }
+        maven {
+            name = 'Forge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+        maven {
+            name = 'Aliyun Public'
+            url = 'https://maven.aliyun.com/repository/public'
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'luoxiaohei-gate'

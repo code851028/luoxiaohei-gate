@@ -1,0 +1,134 @@
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '6.0.24'
+}
+
+// 局部变量：避免在各类扩展闭包里解析项目属性
+def modId = project.property('mod_id')
+def mcVersion = project.property('minecraft_version')
+def forgeVersion = project.property('forge_version')
+
+version = project.property('mod_version')
+group = project.property('mod_group_id')
+
+base {
+    archivesName = "${modId}-${mcVersion}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+minecraft {
+    // 官方映射；如需参数名可后续接入 Parchment
+    mappings channel: 'official', version: mcVersion
+
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'forge.enabledGameTestNamespaces', modId
+            mods {
+                hei {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', modId
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', modId
+            args '--nogui'
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', modId,
+                 '--all',
+                 '--output', file('src/generated/resources/'),
+                 '--existing', file('src/main/resources/')
+        }
+
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', modId
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+repositories {
+    // 国内镜像优先；Forge 官方兜底
+    maven {
+        name = 'Aliyun Public'
+        url = 'https://maven.aliyun.com/repository/public'
+    }
+    maven {
+        name = 'Aliyun Central'
+        url = 'https://maven.aliyun.com/repository/central'
+    }
+    maven {
+        name = 'BMCLAPI Forge'
+        url = 'https://bmclapi2.bangbang93.com/maven'
+    }
+    maven {
+        name = 'Minecraft Libraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+    maven {
+        name = 'Forge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${mcVersion}-${forgeVersion}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    def replaceProperties = [
+            minecraft_version      : mcVersion,
+            minecraft_version_range: project.property('minecraft_version_range'),
+            forge_version          : forgeVersion,
+            forge_version_range    : project.property('forge_version_range'),
+            loader_version_range   : project.property('loader_version_range'),
+            mod_id                 : modId,
+            mod_name               : project.property('mod_name'),
+            mod_license            : project.property('mod_license'),
+            mod_version            : project.property('mod_version'),
+            mod_authors            : project.property('mod_authors'),
+            mod_credits            : project.property('mod_credits')
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'   : modId,
+                'Specification-Vendor'  : project.property('mod_authors'),
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : project.property('mod_authors')
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
