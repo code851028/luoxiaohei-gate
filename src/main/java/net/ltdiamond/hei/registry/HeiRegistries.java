@@ -25,7 +25,8 @@ public final class HeiRegistries {
         ModParticles.PARTICLES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
 
-        // 自定义注册表：灵做功
+        // 自定义注册表：先建表，再登记条目（顺序由事件类型保证，与调用先后无关）
+        modBus.addListener(LingWorkRegistry::newRegistry);
         LingWorkRegistry.WORKS.register(modBus);
 
         HeiMod.LOGGER.debug("[hei] 注册中心挂载完成");

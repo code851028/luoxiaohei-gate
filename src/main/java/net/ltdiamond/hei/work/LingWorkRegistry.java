@@ -13,6 +13,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.NewRegistryEvent;
+import net.minecraftforge.registries.RegistryBuilder;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -60,6 +62,19 @@ public final class LingWorkRegistry {
     private static final Map<ResourceLocation, LingWork> BY_ID = new LinkedHashMap<>();
 
     private LingWorkRegistry() {
+    }
+
+    /**
+     * 创建 {@code hei:ling_work} 注册表本身。
+     *
+     * <p><b>必须</b>在 {@link NewRegistryEvent} 里创建：Forge 只有在事件流里才会
+     * 把自定义注册表塞进 {@code RegistryManager}，而 {@link RegistryObject}
+     * 的「注册表是否存在」校验是在注册事件结束后统一跑的。少了这一步，
+     * 客户端启动会直接崩在 {@code GameData.postRegisterEvents}，
+     * 报 “Unable to find registry with key hei:ling_work”。</p>
+     */
+    public static void newRegistry(final NewRegistryEvent event) {
+        event.create(RegistryBuilder.of(KEY.location()));
     }
 
     /** 在注册事件之后建立 id → 实例的索引。 */
