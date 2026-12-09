@@ -148,7 +148,57 @@ public final class HeiCommands {
                         .then(Commands.literal("leave").executes(ctx -> {
                             net.ltdiamond.hei.space.SpaceManager.leave(ctx.getSource().getPlayerOrException());
                             return 1;
-                        })))                .then(Commands.literal("element")
+                        }))
+                        .then(Commands.literal("invite")
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(ctx -> {
+                                            final ServerPlayer owner = ctx.getSource().getPlayerOrException();
+                                            final ServerPlayer target = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+                                            net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
+                                                    .addVisitor(owner.getUUID(), target.getUUID());
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已邀请 " + target.getGameProfile().getName()), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("revoke")
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(ctx -> {
+                                            final ServerPlayer owner = ctx.getSource().getPlayerOrException();
+                                            final ServerPlayer target = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+                                            net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
+                                                    .removeVisitor(owner.getUUID(), target.getUUID());
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已移除 " + target.getGameProfile().getName()), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("visit")
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                        .executes(ctx -> {
+                                            final ServerPlayer visitor = ctx.getSource().getPlayerOrException();
+                                            final ServerPlayer owner = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+                                            net.ltdiamond.hei.space.SpaceManager.visit(visitor, owner);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("gravity")
+                                .then(Commands.argument("mode", StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            final ServerPlayer owner = ctx.getSource().getPlayerOrException();
+                                            final String mode = StringArgumentType.getString(ctx, "mode");
+                                            final net.ltdiamond.hei.space.SpaceGravity gravity;
+                                            try {
+                                                gravity = net.ltdiamond.hei.space.SpaceGravity.valueOf(mode.toUpperCase(java.util.Locale.ROOT));
+                                            } catch (final IllegalArgumentException exception) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 未知重力：" + mode));
+                                                return 0;
+                                            }
+                                            net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
+                                                    .setGravity(owner.getUUID(), gravity);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[hei] 空间重力：" + gravity.name()), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("claim").executes(ctx -> {
+                            net.ltdiamond.hei.space.SpaceManager.claim(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        })))
+                .then(Commands.literal("element")
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
                                     final ILing ling = lingOf(ctx.getSource());

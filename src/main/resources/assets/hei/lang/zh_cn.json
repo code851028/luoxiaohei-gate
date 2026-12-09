@@ -12,6 +12,11 @@
   "space.hei.entered": "进入灵质空间",
   "space.hei.left": "回到现实",
   "space.hei.unavailable": "灵质空间尚未开启",
+  "space.hei.not_invited": "你不在对方的访客名单里",
+  "space.hei.visited": "进入 %s 的灵质空间",
+  "space.hei.no_masterless": "附近没有无主空间",
+  "space.hei.claimed": "认主成功，空间半径提升到 %d",
+
   "hud.hei.no_work": "先用 /hei select <id> 选择一项做功",
 
   "school.hei.yuling": "御灵系",

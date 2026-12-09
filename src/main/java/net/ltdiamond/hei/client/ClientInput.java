@@ -34,6 +34,7 @@ public final class ClientInput {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+        ClientTicks.tick();
         final Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) {
             return;

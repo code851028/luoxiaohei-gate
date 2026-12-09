@@ -1,6 +1,10 @@
 package net.ltdiamond.hei.space;
 
 import net.ltdiamond.hei.HeiMod;
+import net.ltdiamond.hei.ling.ILing;
+import net.ltdiamond.hei.ling.LingCapability;
+import net.ltdiamond.hei.ling.LingEvents;
+import net.ltdiamond.hei.scatter.MasterlessSpaceData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -69,6 +73,51 @@ public final class SpaceManager {
                 player.getYRot(), player.getXRot());
         data.clearReturnPoint(player.getUUID());
         player.displayClientMessage(Component.translatable("space.hei.left"), true);
+        return true;
+    }
+
+    /** 以访客身份进入房主的空间（需要白名单）。 */
+    public static boolean visit(final ServerPlayer visitor, final ServerPlayer owner) {
+        final SpiritSpaceData data = SpiritSpaceData.get(visitor.server.overworld());
+        if (!data.isVisitor(owner.getUUID(), visitor.getUUID())) {
+            visitor.displayClientMessage(Component.translatable("space.hei.not_invited"), true);
+            return false;
+        }
+        final ServerLevel spaceLevel = SpiritSpace.level(visitor.server);
+        if (spaceLevel == null) {
+            visitor.displayClientMessage(Component.translatable("space.hei.unavailable"), true);
+            return false;
+        }
+        final int slot = data.slotFor(owner.getUUID());
+        final BlockPos origin = SpiritSpace.originOf(slot);
+        ensurePlatform(spaceLevel, origin);
+        data.setReturnPoint(visitor.getUUID(), visitor.level().dimension().location(), visitor.blockPosition());
+        visitor.teleportTo(spaceLevel,
+                origin.getX() + 0.5D,
+                origin.getY() + 1.0D,
+                origin.getZ() + 0.5D,
+                visitor.getYRot(),
+                visitor.getXRot());
+        visitor.displayClientMessage(Component.translatable("space.hei.visited",
+                owner.getGameProfile().getName()), true);
+        return true;
+    }
+
+    /** 认主：把附近的无主空间并入自己的灵质空间。 */
+    public static boolean claim(final ServerPlayer player) {
+        final MasterlessSpaceData data = MasterlessSpaceData.get(player.server.overworld());
+        final MasterlessSpaceData.Entry entry = data.removeNearest(player.blockPosition(), 8.0D);
+        if (entry == null) {
+            player.displayClientMessage(Component.translatable("space.hei.no_masterless"), true);
+            return false;
+        }
+        final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+        if (ling == null) {
+            return false;
+        }
+        ling.setRadius(Math.max(ling.getRadius(), entry.spaceRadius()));
+        LingEvents.syncTo(player);
+        player.displayClientMessage(Component.translatable("space.hei.claimed", ling.getRadius()), true);
         return true;
     }
 

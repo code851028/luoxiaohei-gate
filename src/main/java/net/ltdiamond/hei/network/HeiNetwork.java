@@ -3,6 +3,7 @@ package net.ltdiamond.hei.network;
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
 import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
+import net.ltdiamond.hei.network.packet.PerceptionResultPacket;
 import net.ltdiamond.hei.network.packet.SelectWorkPacket;
 import net.ltdiamond.hei.network.packet.SyncLingPacket;
 import net.ltdiamond.hei.network.packet.WorkListPacket;
@@ -47,6 +48,8 @@ public final class HeiNetwork {
                 WorkListPacket::encode, WorkListPacket::decode, WorkListPacket::handle);
         CHANNEL.registerMessage(id++, PerceptionPulsePacket.class,
                 PerceptionPulsePacket::encode, PerceptionPulsePacket::decode, PerceptionPulsePacket::handle);
+        CHANNEL.registerMessage(id++, PerceptionResultPacket.class,
+                PerceptionResultPacket::encode, PerceptionResultPacket::decode, PerceptionResultPacket::handle);
         HeiMod.LOGGER.debug("[hei] 网络通道已注册（协议 {}，{} 个包）", PROTOCOL, id);
     }
 }

@@ -59,6 +59,9 @@ public final class SpaceProtection {
             return false;
         }
         final SpiritSpaceData data = SpiritSpaceData.get(level.getServer().overworld());
-        return data.ownerOfSlot(slot).map(owner -> owner.equals(player.getUUID())).orElse(false);
+        final java.util.UUID self = player.getUUID();
+        return data.ownerOfSlot(slot)
+                .map(owner -> owner.equals(self) || data.isVisitor(owner, self))
+                .orElse(false);
     }
 }

@@ -62,6 +62,16 @@ public class MasterlessSpaceData extends SavedData {
         return best;
     }
 
+    /** 取走离得最近的一条无主空间记录（认主时调用）。 */
+    public Entry removeNearest(final BlockPos pos, final double maxDistance) {
+        final Entry entry = nearest(pos, maxDistance);
+        if (entry != null) {
+            this.entries.remove(entry);
+            this.setDirty();
+        }
+        return entry;
+    }
+
     @Override
     public CompoundTag save(final CompoundTag tag) {
         final ListTag list = new ListTag();

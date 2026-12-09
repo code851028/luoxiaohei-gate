@@ -9,12 +9,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * 灵质空间的世界数据：槽位分配、离开点。
+ * 灵质空间的世界数据：槽位、离开点、访客白名单、空间规则。
  *
  * <p>存在主世界的 {@code SavedData} 里，随存档保存。</p>
  */
@@ -28,6 +30,8 @@ public class SpiritSpaceData extends SavedData {
 
     private final Map<UUID, Integer> slots = new HashMap<>();
     private final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
+    private final Map<UUID, Set<UUID>> visitors = new HashMap<>();
+    private final Map<UUID, SpaceGravity> gravities = new HashMap<>();
     private int nextSlot;
 
     public static SpiritSpaceData get(final ServerLevel overworld) {
@@ -38,7 +42,8 @@ public class SpiritSpaceData extends SavedData {
         );
     }
 
-    /** 分配（或复用）槽位。 */
+    // ---- 槽位 ----
+
     public int slotFor(final UUID playerId) {
         final Integer existing = this.slots.get(playerId);
         if (existing != null) {
@@ -59,6 +64,8 @@ public class SpiritSpaceData extends SavedData {
         return Optional.empty();
     }
 
+    // ---- 离开点 ----
+
     public void setReturnPoint(final UUID playerId, final ResourceLocation dimension, final BlockPos pos) {
         this.returnPoints.put(playerId, new ReturnPoint(dimension, pos.immutable()));
         this.setDirty();
@@ -73,16 +80,53 @@ public class SpiritSpaceData extends SavedData {
         this.setDirty();
     }
 
+    // ---- 访客白名单 ----
+
+    public void addVisitor(final UUID owner, final UUID visitor) {
+        this.visitors.computeIfAbsent(owner, key -> new HashSet<>()).add(visitor);
+        this.setDirty();
+    }
+
+    public void removeVisitor(final UUID owner, final UUID visitor) {
+        final Set<UUID> set = this.visitors.get(owner);
+        if (set != null) {
+            set.remove(visitor);
+            this.setDirty();
+        }
+    }
+
+    public Set<UUID> visitorsOf(final UUID owner) {
+        return Set.copyOf(this.visitors.getOrDefault(owner, Set.of()));
+    }
+
+    public boolean isVisitor(final UUID owner, final UUID player) {
+        final Set<UUID> set = this.visitors.get(owner);
+        return set != null && set.contains(player);
+    }
+
+    // ---- 空间规则 ----
+
+    public SpaceGravity gravityOf(final UUID owner) {
+        return this.gravities.getOrDefault(owner, SpaceGravity.NORMAL);
+    }
+
+    public void setGravity(final UUID owner, final SpaceGravity gravity) {
+        this.gravities.put(owner, gravity);
+        this.setDirty();
+    }
+
+    // ---- 序列化 ----
+
     @Override
     public CompoundTag save(final CompoundTag tag) {
-        final ListTag list = new ListTag();
+        final ListTag slotList = new ListTag();
         this.slots.forEach((id, slot) -> {
             final CompoundTag one = new CompoundTag();
             one.putUUID("player", id);
             one.putInt("slot", slot);
-            list.add(one);
+            slotList.add(one);
         });
-        tag.put("slots", list);
+        tag.put("slots", slotList);
         tag.putInt("nextSlot", this.nextSlot);
 
         final ListTag returns = new ListTag();
@@ -94,11 +138,30 @@ public class SpiritSpaceData extends SavedData {
             returns.add(one);
         });
         tag.put("returns", returns);
+
+        final ListTag visitorList = new ListTag();
+        this.visitors.forEach((owner, set) -> set.forEach(visitor -> {
+            final CompoundTag one = new CompoundTag();
+            one.putUUID("owner", owner);
+            one.putUUID("visitor", visitor);
+            visitorList.add(one);
+        }));
+        tag.put("visitors", visitorList);
+
+        final ListTag gravityList = new ListTag();
+        this.gravities.forEach((owner, gravity) -> {
+            final CompoundTag one = new CompoundTag();
+            one.putUUID("owner", owner);
+            one.putString("gravity", gravity.name());
+            gravityList.add(one);
+        });
+        tag.put("gravities", gravityList);
         return tag;
     }
 
     private static SpiritSpaceData load(final CompoundTag tag) {
         final SpiritSpaceData data = new SpiritSpaceData();
+
         final ListTag slots = tag.getList("slots", Tag.TAG_COMPOUND);
         for (int i = 0; i < slots.size(); i++) {
             final CompoundTag one = slots.getCompound(i);
@@ -114,6 +177,19 @@ public class SpiritSpaceData extends SavedData {
                 data.returnPoints.put(one.getUUID("player"),
                         new ReturnPoint(dimension, BlockPos.of(one.getLong("pos"))));
             }
+        }
+
+        final ListTag visitors = tag.getList("visitors", Tag.TAG_COMPOUND);
+        for (int i = 0; i < visitors.size(); i++) {
+            final CompoundTag one = visitors.getCompound(i);
+            data.visitors.computeIfAbsent(one.getUUID("owner"), key -> new HashSet<>())
+                    .add(one.getUUID("visitor"));
+        }
+
+        final ListTag gravities = tag.getList("gravities", Tag.TAG_COMPOUND);
+        for (int i = 0; i < gravities.size(); i++) {
+            final CompoundTag one = gravities.getCompound(i);
+            data.gravities.put(one.getUUID("owner"), SpaceGravity.byName(one.getString("gravity")));
         }
         return data;
     }

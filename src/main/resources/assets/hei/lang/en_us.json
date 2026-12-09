@@ -12,6 +12,11 @@
   "space.hei.entered": "Entered your spirit space",
   "space.hei.left": "Back to reality",
   "space.hei.unavailable": "Spirit space unavailable",
+  "space.hei.not_invited": "You are not on their visitor list",
+  "space.hei.visited": "Entered the spirit space of %s",
+  "space.hei.no_masterless": "No masterless space nearby",
+  "space.hei.claimed": "Claimed. Space radius is now %d",
+
   "hud.hei.no_work": "Select a work first: /hei select <id>",
 
   "school.hei.yuling": "Spirit-Mastery",
