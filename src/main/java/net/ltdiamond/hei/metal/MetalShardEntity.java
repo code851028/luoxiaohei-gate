@@ -190,6 +190,11 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         // 片身沿切线方向微转，看起来是「绕着人转」
         this.setYRot((float) (owner.getYRot() + this.orbitIndex * 45.0F));
         this.setXRot(90.0F);
+        // 悬浮时偶尔闪一下，提示「正在被操控」
+        if (this.tickCount % 6 == 0 && this.level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.END_ROD,
+                    this.getX(), this.getY(), this.getZ(), 1, 0.02D, 0.02D, 0.02D, 0.0D);
+        }
     }
 
     private void tickFlying(final ServerLevel server, final Player owner) {
@@ -223,6 +228,10 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         this.setDeltaMovement(movement);
         this.setYRot((float) (Mth.atan2(movement.x, movement.z) * 180.0F / Math.PI));
         this.setXRot((float) (Mth.atan2(movement.y, movement.horizontalDistance()) * 180.0F / Math.PI));
+
+        // 拖尾：飞行中留一串电火花，远处也看得见片往哪儿飞
+        server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                this.getX(), this.getY(), this.getZ(), 2, 0.06D, 0.06D, 0.06D, 0.01D);
 
         if (this.stateTicks > FLY_TIMEOUT) {
             this.state = STATE_RETURNING;

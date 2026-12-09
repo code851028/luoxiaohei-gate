@@ -2,6 +2,7 @@ package net.ltdiamond.hei.scatter;
 
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.config.HeiSettings;
+import net.ltdiamond.hei.effect.WorkVisuals;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.ling.Race;
@@ -58,7 +59,8 @@ public final class ScatterSpiritHandler {
             return;
         }
 
-        final Element element = ling.getElement();
+        // 未设定主属性的妖精按木系处理：化树是设定里最「默认」的散灵形态
+        final Element element = ling.getElement() == null ? Element.WOOD : ling.getElement();
         final int radius = ScatterEffects.radiusOf(ling.getRadius());
 
         switch (element) {
@@ -68,5 +70,7 @@ public final class ScatterSpiritHandler {
             case METAL -> ScatterEffects.metal(level, player.blockPosition(), radius);
             case EARTH -> ScatterEffects.earth(level, player.blockPosition(), radius);
         }
+
+        WorkVisuals.scatter(level, player.position(), radius, element);
     }
 }

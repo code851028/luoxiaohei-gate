@@ -1,11 +1,13 @@
 package net.ltdiamond.hei.ling;
 
+import net.ltdiamond.hei.effect.WorkVisuals;
 import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.network.packet.PerceptionResultPacket;
 import net.ltdiamond.hei.work.WorkCooldowns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -119,6 +121,10 @@ public final class PerceptionService {
         }
 
         sendBlockHighlights(player, tier, duration);
+
+        if (player.level() instanceof ServerLevel level) {
+            WorkVisuals.perceptionPulse(level, player.position(), radius);
+        }
 
         player.displayClientMessage(
                 Component.translatable("perception.hei.pulse", (int) radius, tier.name()),

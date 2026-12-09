@@ -1,6 +1,7 @@
 package net.ltdiamond.hei.work.impl;
 
 import net.ltdiamond.hei.HeiConfig;
+import net.ltdiamond.hei.effect.WorkVisuals;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.work.LingWork;
@@ -74,12 +75,12 @@ public final class TeleportWork implements LingWork {
     public LingWorkResult apply(final LingWorkContext ctx, final float power, final float cost) {
         final ServerPlayer player = ctx.player();
         final double distance = distance(ctx);
-        final Vec3 eye = ctx.originVec();
         final Vec3 look = ctx.look();
+        final Vec3 from = player.position();
 
         Vec3 dest = null;
         for (double d = distance; d >= 1.0D; d -= 0.5D) {
-            final Vec3 candidate = eye.add(look.scale(d));
+            final Vec3 candidate = from.add(look.scale(d));
             if (isStandable(ctx, candidate)) {
                 dest = candidate;
                 break;
@@ -91,6 +92,9 @@ public final class TeleportWork implements LingWork {
 
         player.teleportTo(dest.x, dest.y, dest.z);
         player.fallDistance = 0.0F;
+        if (ctx.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            WorkVisuals.teleport(level, from, dest);
+        }
         return LingWorkResult.ok(cost);
     }
 

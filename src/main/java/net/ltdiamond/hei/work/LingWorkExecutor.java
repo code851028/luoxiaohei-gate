@@ -1,6 +1,7 @@
 package net.ltdiamond.hei.work;
 
 import net.ltdiamond.hei.config.HeiSettings;
+import net.ltdiamond.hei.effect.WorkVisuals;
 import net.ltdiamond.hei.ling.AuraHelper;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
@@ -113,6 +114,9 @@ public final class LingWorkExecutor {
 
         ling.addMastery(id, WorkFormula.masteryGain(overdraft));
         WorkCooldowns.set(player, id, WorkFormula.cooldown(work.cooldownTicks(), mastery));
+
+        // 视觉层：按大系/五行上色的一团灵尘，位置在视线前方
+        WorkVisuals.cast(level, eye, look, work);
 
         if (result.message() != null) {
             player.displayClientMessage(result.message(), true);

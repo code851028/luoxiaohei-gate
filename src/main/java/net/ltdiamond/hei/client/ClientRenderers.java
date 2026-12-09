@@ -25,8 +25,7 @@ public final class ClientRenderers {
         // 花粉弹画成它自己的物品贴图，全亮度以便在夜里也看得见
         event.registerEntityRenderer(ModEntities.POLLEN_BOMB.get(),
                 context -> new ThrownItemRenderer<>(context, 1.0F, true));
-        // 金属片同样画成它自己的物品贴图
-        event.registerEntityRenderer(ModEntities.METAL_SHARD.get(),
-                context -> new ThrownItemRenderer<>(context, 1.0F, true));
+        // 金属片：自己的渲染器，立起来自转 + 全亮度，夜间也能看清
+        event.registerEntityRenderer(ModEntities.METAL_SHARD.get(), MetalShardRenderer::new);
     }
 }
