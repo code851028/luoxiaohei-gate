@@ -121,7 +121,8 @@ public final class ModItems {
         return object;
     }
 
-    private static RegistryObject<Item> blockItem(final String name,' final RegistryObject<? extends net.minecraft.world.level.block.Block> block) {
+    private static RegistryObject<Item> blockItem(final String name,
+                                                  final RegistryObject<? extends net.minecraft.world.level.block.Block> block) {
         final RegistryObject<Item> object = ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         CREATIVE.add(object);
         return object;
