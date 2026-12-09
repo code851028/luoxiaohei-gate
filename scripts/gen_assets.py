@@ -169,6 +169,56 @@ ITEMS = [
     ("fangcun_box", "box", (245, 245, 250)),
 ]
 
+
+import random
+
+
+def _clamp(v):
+    return max(0, min(255, int(v)))
+
+
+def shade(img, top=1.18, bottom=0.78):
+    """纵向渐变：顶部亮、底部暗，让 16x16 也有体积感。"""
+    px = img.load()
+    w, h = img.size
+    for y in range(h):
+        factor = top + (bottom - top) * (y / (h - 1))
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a:
+                px[x, y] = (_clamp(r * factor), _clamp(g * factor), _clamp(b * factor), a)
+
+
+def speckle(img, rng, prob=0.30, amount=16):
+    """随机颗粒：模拟手绘像素的杂色。"""
+    px = img.load()
+    w, h = img.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a and rng.random() < prob:
+                d = rng.randint(-amount, amount)
+                px[x, y] = (_clamp(r + d), _clamp(g + d), _clamp(b + d), a)
+
+
+def sparkle(img, rng, count=3):
+    """灵光点：少量近白像素，表现“含灵”。"""
+    px = img.load()
+    w, h = img.size
+    for _ in range(count):
+        x, y = rng.randrange(w), rng.randrange(h)
+        r, g, b, a = px[x, y]
+        if a:
+            px[x, y] = (255, 255, 255, 235)
+
+
+def finish(img, name):
+    rng = random.Random(name)
+    shade(img)
+    speckle(img, rng)
+    sparkle(img, rng)
+    return img
+
 DRAWERS = {
     "shard": draw_shard,
     "stick": draw_stick,
@@ -192,7 +242,7 @@ def write_json(path, data):
 
 for name, kind, color in PLANTS:
     img = draw_mushroom(color) if kind == "mushroom" else draw_flower(color)
-    img.save(os.path.join(BLOCK_TEX, name + ".png"))
+    finish(img, name).save(os.path.join(BLOCK_TEX, name + ".png"))
     write_json(os.path.join(BLOCKSTATES, name + ".json"),
                {"variants": {"": {"model": "hei:block/" + name}}})
     write_json(os.path.join(BLOCK_MODELS, name + ".json"),
@@ -202,7 +252,7 @@ for name, kind, color in PLANTS:
                {"parent": "hei:block/" + name})
 
 for name, kind, color in ITEMS:
-    DRAWERS[kind](color).save(os.path.join(ITEM_TEX, name + ".png"))
+    finish(DRAWERS[kind](color), name).save(os.path.join(ITEM_TEX, name + ".png"))
     write_json(os.path.join(ITEM_MODELS, name + ".json"),
                {"parent": "minecraft:item/generated",
                 "textures": {"layer0": "hei:item/" + name}})

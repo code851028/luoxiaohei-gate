@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 4,
+    "xz_spread": 7,
+    "y_spread": 3,
+    "feature": {
+      "feature": "hei:xuling_grass_block",
+      "placement": []
+    }
+  }
+}

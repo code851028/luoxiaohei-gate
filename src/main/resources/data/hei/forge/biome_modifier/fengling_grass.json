@@ -1,0 +1,11 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:dark_forest",
+    "minecraft:jungle"
+  ],
+  "features": "hei:fengling_grass",
+  "step": "vegetal_decoration"
+}

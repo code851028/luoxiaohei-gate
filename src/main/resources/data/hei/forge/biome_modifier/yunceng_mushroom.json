@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks"
+  ],
+  "features": "hei:yunceng_mushroom",
+  "step": "vegetal_decoration"
+}

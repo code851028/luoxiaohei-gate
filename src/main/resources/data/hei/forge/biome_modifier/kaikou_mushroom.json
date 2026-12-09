@@ -1,0 +1,9 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:swamp",
+    "minecraft:dark_forest"
+  ],
+  "features": "hei:kaikou_mushroom",
+  "step": "vegetal_decoration"
+}

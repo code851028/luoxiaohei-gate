@@ -1,6 +1,11 @@
 package net.ltdiamond.hei.registry;
 
 import net.ltdiamond.hei.HeiMod;
+import net.ltdiamond.hei.item.CleansingItem;
+import net.ltdiamond.hei.item.LingFoodItem;
+import net.ltdiamond.hei.item.TimedEssenceItem;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -41,9 +46,9 @@ public final class ModItems {
     /** 云层菌柄：云层菇的产物，可做工具。 */
     public static final RegistryObject<Item> YUNCENG_STEM = item("yunceng_stem");
     /** 风灵果：风灵草引出的灵果。 */
-    public static final RegistryObject<Item> WIND_SPIRIT_FRUIT = food("wind_spirit_fruit", 1, 0.1F);
+    public static final RegistryObject<Item> WIND_SPIRIT_FRUIT = lingFood("wind_spirit_fruit", 1, 0.1F, 15.0F, null, 0);
     /** 虚灵草精华：三日内有效。 */
-    public static final RegistryObject<Item> XULING_ESSENCE = item("xuling_essence");
+    public static final RegistryObject<Item> XULING_ESSENCE = timed("xuling_essence");
     /** 枯萎精华：过期后的残渣，只能做肥料。 */
     public static final RegistryObject<Item> WITHERED_ESSENCE = item("withered_essence");
     /** 灵液：开扩仪式的材料。 */
@@ -57,13 +62,13 @@ public final class ModItems {
     /** 吠皮果：可食用。 */
     public static final RegistryObject<Item> FEIPI_FRUIT = food("feipi_fruit", 3, 0.3F);
     /** 青灵果：可食用，微含灵。 */
-    public static final RegistryObject<Item> QINGLING_FRUIT = food("qingling_fruit", 2, 0.2F);
+    public static final RegistryObject<Item> QINGLING_FRUIT = lingFood("qingling_fruit", 2, 0.2F, 5.0F, null, 0);
     /** 清肠散：解毒。 */
-    public static final RegistryObject<Item> QINGCHANG_POWDER = item("qingchang_powder");
+    public static final RegistryObject<Item> QINGCHANG_POWDER = cleansing("qingchang_powder");
     /** 鸾羽符：缓降。 */
     public static final RegistryObject<Item> LUAN_CHARM = item("luan_charm");
     /** 青灵酒：微醺，回一点灵。 */
-    public static final RegistryObject<Item> QINGLING_WINE = item("qingling_wine");
+    public static final RegistryObject<Item> QINGLING_WINE = lingFood("qingling_wine", 1, 0.1F, 10.0F, MobEffects.CONFUSION, 100);
     /** 方寸盒：方形白色空间的收纳法器。 */
     public static final RegistryObject<Item> FANGCUN_BOX = item("fangcun_box");
 
@@ -91,7 +96,32 @@ public final class ModItems {
         return object;
     }
 
-    private static RegistryObject<Item> blockItem(final String name, final RegistryObject<? extends net.minecraft.world.level.block.Block> block) {
+    private static RegistryObject<Item> lingFood(final String name, final int nutrition, final float saturation,
+                                                 final float ling, @javax.annotation.Nullable final MobEffect effect,
+                                                 final int effectTicks) {
+        final RegistryObject<Item> object = ITEMS.register(name, () -> new LingFoodItem(
+                new Item.Properties().food(new FoodProperties.Builder()
+                        .nutrition(nutrition)
+                        .saturationMod(saturation)
+                        .build()),
+                ling, effect, effectTicks));
+        CREATIVE.add(object);
+        return object;
+    }
+
+    private static RegistryObject<Item> timed(final String name) {
+        final RegistryObject<Item> object = ITEMS.register(name, () -> new TimedEssenceItem(new Item.Properties()));
+        CREATIVE.add(object);
+        return object;
+    }
+
+    private static RegistryObject<Item> cleansing(final String name) {
+        final RegistryObject<Item> object = ITEMS.register(name, () -> new CleansingItem(new Item.Properties()));
+        CREATIVE.add(object);
+        return object;
+    }
+
+    private static RegistryObject<Item> blockItem(final String name,' final RegistryObject<? extends net.minecraft.world.level.block.Block> block) {
         final RegistryObject<Item> object = ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         CREATIVE.add(object);
         return object;
