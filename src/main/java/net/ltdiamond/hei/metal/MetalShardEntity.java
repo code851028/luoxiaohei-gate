@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -39,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>金属片不是消耗品：飞出去的片会自己回来，损失的只是「同时操控的数量」，
  * 这也是原作里「八块金属片」的经济含义。</p>
  */
-public class MetalShardEntity extends Projectile implements net.minecraft.world.item.ItemSupplier {
+public class MetalShardEntity extends Projectile implements ItemSupplier {
 
     public static final int STATE_ORBIT = 0;
     public static final int STATE_FLYING = 1;
