@@ -35,11 +35,15 @@ def draw_flower(color):
 
 
 def draw_mushroom(cap):
+    """蘑菇：菌柄 + 菌盖 + 盖缘阴影 + 两点高光。"""
     img = new_image()
     d = ImageDraw.Draw(img)
+    under = tuple(max(0, c - 60) for c in cap[:3]) + (255,)
     d.rectangle([7, 10, 8, 14], fill=(228, 220, 200, 255))
+    d.line([(6, 14), (9, 14)], fill=(196, 188, 168, 255))
     d.ellipse([3, 5, 12, 11], fill=cap + (255,))
     d.rectangle([3, 9, 12, 10], fill=cap + (255,))
+    d.line([(4, 10), (11, 10)], fill=under)
     d.point((6, 7), fill=(255, 255, 255, 220))
     d.point((9, 8), fill=(255, 255, 255, 180))
     return img
@@ -123,11 +127,16 @@ def draw_talisman(color):
 
 
 def draw_bottle(color):
+    """酒瓶：软木塞 + 半透明瓶身 + 左侧高光 + 酒标，液体颜色直接画在瓶身上。"""
     img = new_image()
     d = ImageDraw.Draw(img)
-    d.rectangle([6, 1, 9, 4], fill=(120, 160, 120, 255))
-    d.rectangle([4, 4, 11, 14], fill=color + (255,), outline=(40, 90, 60, 255))
-    d.rectangle([5, 7, 10, 12], fill=(255, 255, 255, 60))
+    dark = tuple(max(0, c - 55) for c in color[:3]) + (255,)
+    d.rectangle([6, 1, 9, 3], fill=(178, 140, 96, 255))
+    d.rectangle([6, 3, 9, 5], fill=color + (255,))
+    d.rectangle([4, 4, 11, 14], fill=color + (255,), outline=dark)
+    d.line([(5, 6), (5, 12)], fill=(255, 255, 255, 150))
+    d.rectangle([6, 8, 9, 11], fill=(240, 232, 200, 255))
+    d.point((7, 9), fill=dark)
     return img
 
 
@@ -222,44 +231,87 @@ def _clamp(v):
     return max(0, min(255, int(v)))
 
 
-def shade(img, top=1.18, bottom=0.78):
-    """纵向渐变：顶部亮、底部暗，让 16x16 也有体积感。"""
+def shade(img, top=1.14, bottom=0.76):
+    """纵向渐变 + 左上打光：顶部亮、底部暗、左侧略亮，让 16x16 也有体积感。"""
     px = img.load()
     w, h = img.size
     for y in range(h):
-        factor = top + (bottom - top) * (y / (h - 1))
+        vertical = top + (bottom - top) * (y / max(1, h - 1))
         for x in range(w):
             r, g, b, a = px[x, y]
             if a:
+                horizontal = 1.05 - 0.08 * (x / max(1, w - 1))
+                factor = vertical * horizontal
                 px[x, y] = (_clamp(r * factor), _clamp(g * factor), _clamp(b * factor), a)
 
 
-def speckle(img, rng, prob=0.30, amount=16):
-    """随机颗粒：模拟手绘像素的杂色。"""
+def dither(img, rng, amount=5):
+    """棋盘抖动：纯色块在 16x16 下也能读出渐变过渡，而不是一块死色。"""
+    px = img.load()
+    w, h = img.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            d = amount if (x + y) % 2 == 0 else -amount
+            jitter = rng.randint(-2, 2)
+            px[x, y] = (_clamp(r + d + jitter), _clamp(g + d + jitter), _clamp(b + d + jitter), a)
+
+
+def rim(img, factor=0.80):
+    """描边：与透明相邻的像素压暗，形状才不会糊在背景里。"""
+    px = img.load()
+    w, h = img.size
+    edge = []
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and not px[nx, ny][3]:
+                    edge.append((x, y))
+                    break
+    for x, y in edge:
+        r, g, b, a = px[x, y]
+        px[x, y] = (_clamp(r * factor), _clamp(g * factor), _clamp(b * factor), a)
+
+
+def speckle(img, rng, prob=0.42, amount=13):
+    """随机颗粒：每通道独立偏移，得到色相上的杂色（不只是明暗）。"""
     px = img.load()
     w, h = img.size
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
             if a and rng.random() < prob:
-                d = rng.randint(-amount, amount)
-                px[x, y] = (_clamp(r + d), _clamp(g + d), _clamp(b + d), a)
+                px[x, y] = (_clamp(r + rng.randint(-amount, amount)),
+                            _clamp(g + rng.randint(-amount, amount)),
+                            _clamp(b + rng.randint(-amount, amount)), a)
 
 
 def sparkle(img, rng, count=3):
-    """灵光点：少量近白像素，表现“含灵”。"""
+    """灵光点：只落在上半部分，少量近白像素，表现「含灵」。"""
     px = img.load()
     w, h = img.size
-    for _ in range(count):
-        x, y = rng.randrange(w), rng.randrange(h)
+    placed = 0
+    for _ in range(count * 12):
+        if placed >= count:
+            break
+        x, y = rng.randrange(w), rng.randrange(max(1, h // 2))
         r, g, b, a = px[x, y]
-        if a:
-            px[x, y] = (255, 255, 255, 235)
+        if a and r + g + b > 120:
+            px[x, y] = (255, 255, 255, 240)
+            placed += 1
 
 
 def finish(img, name):
     rng = random.Random(name)
     shade(img)
+    dither(img, rng)
+    rim(img)
     speckle(img, rng)
     sparkle(img, rng)
     return img
