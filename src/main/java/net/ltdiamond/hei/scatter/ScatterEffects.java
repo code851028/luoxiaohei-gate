@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Heightmap;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -81,7 +81,7 @@ public final class ScatterEffects {
         forEachSurface(level, center, radius, (pos, state) -> {
             if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT)) {
                 level.setBlockAndUpdate(pos, Blocks.COARSE_DIRT.defaultBlockState());
-            } else if (state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)) {
+            } else if (state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)) {
                 level.removeBlock(pos, false);
             }
         });
