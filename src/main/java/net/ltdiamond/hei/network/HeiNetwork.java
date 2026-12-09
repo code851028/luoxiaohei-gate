@@ -2,7 +2,10 @@ package net.ltdiamond.hei.network;
 
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
+import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
+import net.ltdiamond.hei.network.packet.SelectWorkPacket;
 import net.ltdiamond.hei.network.packet.SyncLingPacket;
+import net.ltdiamond.hei.network.packet.WorkListPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
@@ -13,14 +16,14 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * <p>约定：</p>
  * <ul>
  *     <li>频道 {@code hei:main}，协议版本随破坏性变更递增；</li>
- *     <li>客户端只发<b>意图</b>（做哪个功），坐标与伤害一律由服务端计算；</li>
+ *     <li>客户端只发<b>意图</b>（做哪个功、感知脉冲、选哪项），坐标与伤害一律由服务端计算；</li>
  *     <li>新增包：在 {@link #register()} 里追加一行，id 保持递增。</li>
  * </ul>
  */
 public final class HeiNetwork {
 
-    /** 协议版本：改动包结构时 +1。 */
-    public static final String PROTOCOL = "1";
+    /** 协议版本：改动包结构时 +1。v2 起 SyncLing 带灵气浓度。 */
+    public static final String PROTOCOL = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(HeiMod.MOD_ID, "main"))
@@ -38,6 +41,12 @@ public final class HeiNetwork {
                 CastWorkPacket::encode, CastWorkPacket::decode, CastWorkPacket::handle);
         CHANNEL.registerMessage(id++, SyncLingPacket.class,
                 SyncLingPacket::encode, SyncLingPacket::decode, SyncLingPacket::handle);
+        CHANNEL.registerMessage(id++, SelectWorkPacket.class,
+                SelectWorkPacket::encode, SelectWorkPacket::decode, SelectWorkPacket::handle);
+        CHANNEL.registerMessage(id++, WorkListPacket.class,
+                WorkListPacket::encode, WorkListPacket::decode, WorkListPacket::handle);
+        CHANNEL.registerMessage(id++, PerceptionPulsePacket.class,
+                PerceptionPulsePacket::encode, PerceptionPulsePacket::decode, PerceptionPulsePacket::handle);
         HeiMod.LOGGER.debug("[hei] 网络通道已注册（协议 {}，{} 个包）", PROTOCOL, id);
     }
 }

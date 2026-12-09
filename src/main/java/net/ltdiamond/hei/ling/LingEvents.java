@@ -3,6 +3,7 @@ package net.ltdiamond.hei.ling;
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.network.packet.SyncLingPacket;
+import net.ltdiamond.hei.network.packet.WorkListPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
@@ -48,6 +49,7 @@ public final class LingEvents {
     public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             syncTo(player);
+            HeiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), WorkListPacket.current());
         }
     }
 
@@ -63,6 +65,7 @@ public final class LingEvents {
                         ling.getMaxLing(),
                         ling.getRadius(),
                         ling.getRadiusCap(),
+                        AuraHelper.auraAt(player.serverLevel(), player.blockPosition()),
                         ling.getElement().name(),
                         ling.getSelectedWork()
                 ));

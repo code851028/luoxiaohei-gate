@@ -17,6 +17,7 @@ public final class ClientLingCache {
     private static float maxLing;
     private static int radius = 4;
     private static int radiusCap = 16;
+    private static float aura = 1.0F;
     private static String element = "METAL";
     private static String selectedWork = "";
 
@@ -29,6 +30,7 @@ public final class ClientLingCache {
         maxLing = packet.maxLing();
         radius = packet.radius();
         radiusCap = packet.radiusCap();
+        aura = packet.aura();
         element = packet.element();
         selectedWork = packet.selectedWork();
     }
@@ -51,6 +53,10 @@ public final class ClientLingCache {
 
     public static int radiusCap() {
         return radiusCap;
+    }
+
+    public static float aura() {
+        return aura;
     }
 
     public static String element() {

@@ -26,11 +26,29 @@ public final class HeiKeyMappings {
             "key.categories.hei"
     );
 
+    /** 感知脉冲。 */
+    public static final KeyMapping PERCEPTION = new KeyMapping(
+            "key.hei.perception",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            "key.categories.hei"
+    );
+
+    /** 打开做功轮盘。 */
+    public static final KeyMapping OPEN_WHEEL = new KeyMapping(
+            "key.hei.wheel",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_V,
+            "key.categories.hei"
+    );
+
     private HeiKeyMappings() {
     }
 
     @SubscribeEvent
     public static void onRegister(final RegisterKeyMappingsEvent event) {
         event.register(CAST_WORK);
+        event.register(PERCEPTION);
+        event.register(OPEN_WHEEL);
     }
 }

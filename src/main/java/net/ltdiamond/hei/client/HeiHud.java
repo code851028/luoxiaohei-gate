@@ -49,8 +49,8 @@ public final class HeiHud {
         graphics.fill(x, y, x + (int) (BAR_WIDTH * ratio), y + BAR_HEIGHT, COLOR_FILL);
 
         final String work = shortName(ClientLingCache.selectedWork());
-        final String text = String.format("灵力 %.0f/%.0f ｜ 半径 %d ｜ %s",
-                ClientLingCache.ling(), max, ClientLingCache.radius(), work);
+        final String text = String.format("灵力 %.0f/%.0f ｜ 半径 %d ｜ 灵气 %.2f ｜ %s",
+                ClientLingCache.ling(), max, ClientLingCache.radius(), ClientLingCache.aura(), work);
         graphics.drawString(minecraft.font, text, x, y - 11, COLOR_TEXT, true);
     }
 
