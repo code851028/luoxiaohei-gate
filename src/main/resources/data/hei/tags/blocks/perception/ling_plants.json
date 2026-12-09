@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
+    "hei:fengling_grass",
+    "hei:lingxin_grass",
+    "hei:xuling_grass",
+    "hei:luan_grass",
+    "hei:fengyu_grass",
+    "hei:baoju",
+    "hei:kaikou_mushroom",
+    "hei:yunceng_mushroom",
     "#minecraft:flowers",
     "minecraft:grass",
     "minecraft:fern",

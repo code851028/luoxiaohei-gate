@@ -1,21 +1,99 @@
 package net.ltdiamond.hei.registry;
 
 import net.ltdiamond.hei.HeiMod;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 物品注册表。
  *
- * <p>P1 的物件（灵石、风灵果、金属片、方寸盒……）在这里登记；
- * 命名统一用拼音，便于与原作名一一对应，例如 {@code fengling_fruit}。</p>
+ * <p>命名统一用拼音，与原作名一一对应：{@code fengling_grass}、{@code xuling_essence}……
+ * 方块物品与方块同名；中间产物（精华、灵液等）单独登记。</p>
  */
 public final class ModItems {
 
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, HeiMod.MOD_ID);
 
+    private static final List<RegistryObject<Item>> CREATIVE = new ArrayList<>();
+
+    // ---- 方块物品：灵植 ----
+    public static final RegistryObject<Item> KAIKOU_MUSHROOM = blockItem("kaikou_mushroom", ModBlocks.KAIKOU_MUSHROOM);
+    public static final RegistryObject<Item> YUNCENG_MUSHROOM = blockItem("yunceng_mushroom", ModBlocks.YUNCENG_MUSHROOM);
+    public static final RegistryObject<Item> FENGLING_GRASS = blockItem("fengling_grass", ModBlocks.FENGLING_GRASS);
+    public static final RegistryObject<Item> FENGYU_GRASS = blockItem("fengyu_grass", ModBlocks.FENGYU_GRASS);
+    public static final RegistryObject<Item> LINGXIN_GRASS = blockItem("lingxin_grass", ModBlocks.LINGXIN_GRASS);
+    public static final RegistryObject<Item> LUAN_GRASS = blockItem("luan_grass", ModBlocks.LUAN_GRASS);
+    public static final RegistryObject<Item> XULING_GRASS = blockItem("xuling_grass", ModBlocks.XULING_GRASS);
+    public static final RegistryObject<Item> BAOJU = blockItem("baoju", ModBlocks.BAOJU);
+
+    // ---- 材料与产物 ----
+    /** 金属片：金系操控的实体。 */
+    public static final RegistryObject<Item> METAL_SHARD = item("metal_shard");
+    /** 云层菌柄：云层菇的产物，可做工具。 */
+    public static final RegistryObject<Item> YUNCENG_STEM = item("yunceng_stem");
+    /** 风灵果：风灵草引出的灵果。 */
+    public static final RegistryObject<Item> WIND_SPIRIT_FRUIT = food("wind_spirit_fruit", 1, 0.1F);
+    /** 虚灵草精华：三日内有效。 */
+    public static final RegistryObject<Item> XULING_ESSENCE = item("xuling_essence");
+    /** 枯萎精华：过期后的残渣，只能做肥料。 */
+    public static final RegistryObject<Item> WITHERED_ESSENCE = item("withered_essence");
+    /** 灵液：开扩仪式的材料。 */
+    public static final RegistryObject<Item> LINGYE = item("lingye");
+    /** 花粉囊：爆菊的采集产物。 */
+    public static final RegistryObject<Item> POLLEN_SAC = item("pollen_sac");
+    /** 花粉弹：投掷后形成喷嚏云。 */
+    public static final RegistryObject<Item> POLLEN_BOMB = item("pollen_bomb");
+    /** 吠皮：吠皮果的果皮，可做染料。 */
+    public static final RegistryObject<Item> FEIPI = item("feipi");
+    /** 吠皮果：可食用。 */
+    public static final RegistryObject<Item> FEIPI_FRUIT = food("feipi_fruit", 3, 0.3F);
+    /** 青灵果：可食用，微含灵。 */
+    public static final RegistryObject<Item> QINGLING_FRUIT = food("qingling_fruit", 2, 0.2F);
+    /** 清肠散：解毒。 */
+    public static final RegistryObject<Item> QINGCHANG_POWDER = item("qingchang_powder");
+    /** 鸾羽符：缓降。 */
+    public static final RegistryObject<Item> LUAN_CHARM = item("luan_charm");
+    /** 青灵酒：微醺，回一点灵。 */
+    public static final RegistryObject<Item> QINGLING_WINE = item("qingling_wine");
+    /** 方寸盒：方形白色空间的收纳法器。 */
+    public static final RegistryObject<Item> FANGCUN_BOX = item("fangcun_box");
+
     private ModItems() {
+    }
+
+    /** 创造模式标签页用：所有已登记物品。 */
+    public static List<RegistryObject<Item>> creativeItems() {
+        return Collections.unmodifiableList(CREATIVE);
+    }
+
+    private static RegistryObject<Item> item(final String name) {
+        final RegistryObject<Item> object = ITEMS.register(name, () -> new Item(new Item.Properties()));
+        CREATIVE.add(object);
+        return object;
+    }
+
+    private static RegistryObject<Item> food(final String name, final int nutrition, final float saturation) {
+        final RegistryObject<Item> object = ITEMS.register(name, () -> new Item(
+                new Item.Properties().food(new FoodProperties.Builder()
+                        .nutrition(nutrition)
+                        .saturationMod(saturation)
+                        .build())));
+        CREATIVE.add(object);
+        return object;
+    }
+
+    private static RegistryObject<Item> blockItem(final String name, final RegistryObject<? extends net.minecraft.world.level.block.Block> block) {
+        final RegistryObject<Item> object = ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        CREATIVE.add(object);
+        return object;
     }
 }

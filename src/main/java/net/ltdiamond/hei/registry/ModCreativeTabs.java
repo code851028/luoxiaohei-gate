@@ -24,8 +24,8 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.hei.main"))
                     .icon(() -> new ItemStack(Items.AMETHYST_SHARD))
                     // P1：物件注册后在此追加
-                    .displayItems((params, output) -> {
-                    })
+                    .displayItems((params, output) -> ModItems.creativeItems()
+                            .forEach(item -> output.accept(item.get())))
                     .build());
 
     private ModCreativeTabs() {
