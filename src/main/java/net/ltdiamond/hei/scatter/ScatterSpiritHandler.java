@@ -44,7 +44,7 @@ public final class ScatterSpiritHandler {
         if (ling == null) {
             return;
         }
-        if (ling.getRace() != Race.YAOLING && !HeiSettings.deathTreeForHumans(level)) {
+        if (ling.getRace() != Race.SPIRIT && !HeiSettings.deathTreeForHumans(level)) {
             return;
         }
 

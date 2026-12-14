@@ -9,7 +9,7 @@ package net.ltdiamond.hei.ling;
 public enum Race {
 
     /** 妖精。 */
-    YAOLING("race.hei.yaoling"),
+    SPIRIT("race.hei.spirit"),
     /** 人类（觉醒者或未觉者）。 */
     HUMAN("race.hei.human");
 
@@ -24,6 +24,10 @@ public enum Race {
     }
 
     public static Race byName(final String name) {
+        // 旧存档里种族存的是 YAOLING（改名前的枚举名），这里兼容一下
+        if ("yaoling".equalsIgnoreCase(name)) {
+            return SPIRIT;
+        }
         for (final Race race : values()) {
             if (race.name().equalsIgnoreCase(name)) {
                 return race;
