@@ -43,16 +43,24 @@ public final class WorkVisuals {
     private WorkVisuals() {
     }
 
-    /** 某次做功的主色。 */
+    /** 某次做功的主色。未知属性回落到该系的主色。 */
     public static Vector3f colorOf(final School school, final Element element) {
         if (school == School.YULING && element != null) {
-            return switch (element) {
-                case METAL -> METAL;
-                case WOOD -> WOOD;
-                case WATER -> WATER;
-                case FIRE -> FIRE;
-                case EARTH -> EARTH;
-            };
+            if (element == Element.METAL) {
+                return METAL;
+            }
+            if (element == Element.WOOD) {
+                return WOOD;
+            }
+            if (element == Element.WATER) {
+                return WATER;
+            }
+            if (element == Element.FIRE) {
+                return FIRE;
+            }
+            if (element == Element.EARTH) {
+                return EARTH;
+            }
         }
         return switch (school) {
             case YULING -> YULING;
@@ -110,16 +118,20 @@ public final class WorkVisuals {
                 (int) Math.min(60, 20 + visualRadius * 2.0D),
                 0.6D, 1.4D, 0.6D, 0.05D);
 
-        switch (element) {
-            case WOOD -> level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR,
+        if (element == Element.WOOD) {
+            level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR,
                     center.x, center.y + 1.0D, center.z, 30, 1.2D, 1.0D, 1.2D, 0.02D);
-            case WATER -> level.sendParticles(ParticleTypes.SNOWFLAKE,
+        } else if (element == Element.WATER) {
+            level.sendParticles(ParticleTypes.SNOWFLAKE,
                     center.x, center.y + 1.5D, center.z, 40, 2.0D, 1.0D, 2.0D, 0.01D);
-            case FIRE -> level.sendParticles(ParticleTypes.FLAME,
+        } else if (element == Element.FIRE) {
+            level.sendParticles(ParticleTypes.FLAME,
                     center.x, center.y + 0.8D, center.z, 30, 1.2D, 0.6D, 1.2D, 0.03D);
-            case METAL -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+        } else if (element == Element.METAL) {
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                     center.x, center.y + 0.8D, center.z, 26, 1.0D, 0.8D, 1.0D, 0.05D);
-            case EARTH -> level.sendParticles(ParticleTypes.CRIT,
+        } else if (element == Element.EARTH) {
+            level.sendParticles(ParticleTypes.CRIT,
                     center.x, center.y + 0.4D, center.z, 26, 1.4D, 0.4D, 1.4D, 0.06D);
         }
         // 灵质空间的喇叭口：紫色漩涡

@@ -48,13 +48,23 @@ public final class HeiSettings {
         if (!scatterEnabled(level)) {
             return false;
         }
-        return switch (element) {
-            case WATER -> HeiTuning.b(HeiConfig.COMMON.scatterWater, true);
-            case FIRE -> HeiTuning.b(HeiConfig.COMMON.scatterFire, true);
-            case METAL -> HeiTuning.b(HeiConfig.COMMON.scatterMetal, true);
-            case EARTH -> HeiTuning.b(HeiConfig.COMMON.scatterEarth, true);
-            case WOOD -> HeiTuning.b(HeiConfig.COMMON.deathTree, true);
-        };
+        // 属性是可扩展类型（不再是 enum），未知属性只保留通用散灵表现，不做环境改造
+        if (element == Element.WATER) {
+            return HeiTuning.b(HeiConfig.COMMON.scatterWater, true);
+        }
+        if (element == Element.FIRE) {
+            return HeiTuning.b(HeiConfig.COMMON.scatterFire, true);
+        }
+        if (element == Element.METAL) {
+            return HeiTuning.b(HeiConfig.COMMON.scatterMetal, true);
+        }
+        if (element == Element.EARTH) {
+            return HeiTuning.b(HeiConfig.COMMON.scatterEarth, true);
+        }
+        if (element == Element.WOOD) {
+            return HeiTuning.b(HeiConfig.COMMON.deathTree, true);
+        }
+        return true;
     }
 
     /** 妖精死亡是否化树。 */

@@ -59,6 +59,10 @@ public final class LingEvents {
         if (ling == null) {
             return;
         }
+        // 御灵属性不在 ILing 上：只有御灵灵才有，其它灵同步空串
+        final String elementId = ling instanceof YulingLing yuling && yuling.getElement() != null
+                ? yuling.getElement().id().toString()
+                : "";
         HeiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new SyncLingPacket(
                         ling.getLing(),
@@ -66,7 +70,7 @@ public final class LingEvents {
                         ling.getRadius(),
                         ling.getRadiusCap(),
                         AuraHelper.auraAt(player.serverLevel(), player.blockPosition()),
-                        ling.getElement().name(),
+                        elementId,
                         ling.getSelectedWork()
                 ));
     }

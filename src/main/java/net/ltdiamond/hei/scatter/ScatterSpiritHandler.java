@@ -6,7 +6,10 @@ import net.ltdiamond.hei.effect.WorkVisuals;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.ling.Race;
+import net.ltdiamond.hei.ling.SpaceLing;
+import net.ltdiamond.hei.ling.YulingLing;
 import net.ltdiamond.hei.work.Element;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -49,7 +52,7 @@ public final class ScatterSpiritHandler {
         }
 
         // 空间系：灵质空间保留，成为无主空间
-        if (ling.hasSpaceAffinity()) {
+        if (ling instanceof SpaceLing space && space.hasSpaceAffinity()) {
             MasterlessSpaceData.get(level).add(
                     player.getUUID(),
                     ling.getRadius(),
@@ -59,16 +62,25 @@ public final class ScatterSpiritHandler {
             return;
         }
 
-        // 未设定主属性的妖精按木系处理：化树是设定里最「默认」的散灵形态
-        final Element element = ling.getElement() == null ? Element.WOOD : ling.getElement();
+        // 非御灵灵或未设定主属性时按木系处理：化树是设定里最「默认」的散灵形态
+        final Element element = ling instanceof YulingLing yuling && yuling.getElement() != null
+                ? yuling.getElement()
+                : Element.WOOD;
         final int radius = ScatterEffects.radiusOf(ling.getRadius());
+        final BlockPos origin = player.blockPosition();
 
-        switch (element) {
-            case WOOD -> TreePlanter.plant(level, player.blockPosition(), TreeTier.of(ling.getRadius()));
-            case WATER -> ScatterEffects.snow(level, player.blockPosition(), radius);
-            case FIRE -> ScatterEffects.scorch(level, player.blockPosition(), radius);
-            case METAL -> ScatterEffects.metal(level, player.blockPosition(), radius);
-            case EARTH -> ScatterEffects.earth(level, player.blockPosition(), radius);
+        // 属性是可扩展类型，不再是 enum，所以用相等判断代替穷举 switch；
+        // 未登记的属性只产生通用散灵表现，不做环境改造。
+        if (element == Element.WOOD) {
+            TreePlanter.plant(level, origin, TreeTier.of(ling.getRadius()));
+        } else if (element == Element.WATER) {
+            ScatterEffects.snow(level, origin, radius);
+        } else if (element == Element.FIRE) {
+            ScatterEffects.scorch(level, origin, radius);
+        } else if (element == Element.METAL) {
+            ScatterEffects.metal(level, origin, radius);
+        } else if (element == Element.EARTH) {
+            ScatterEffects.earth(level, origin, radius);
         }
 
         WorkVisuals.scatter(level, player.position(), radius, element);

@@ -18,7 +18,7 @@ public final class ClientLingCache {
     private static int radius = 4;
     private static int radiusCap = 16;
     private static float aura = 1.0F;
-    private static String element = "METAL";
+    private static String element = "hei:metal";
     private static String selectedWork = "";
 
     private ClientLingCache() {

@@ -15,9 +15,9 @@ import java.util.Map;
  *
  * <p>NBT 版本记为 {@code v}，破坏性变更时自增并在 {@link #load(CompoundTag)} 中迁移。</p>
  */
-public class LingData implements ILing, INBTSerializable<CompoundTag> {
+public class LingData implements YulingLing, SpaceLing, INBTSerializable<CompoundTag> {
 
-    private static final int DATA_VERSION = 1;
+    private static final int DATA_VERSION = 2;
 
     /** 默认初始半径：对应「劣」天赋档（docs/02 第 8.2 节）。 */
     private static final int DEFAULT_RADIUS = 4;
@@ -122,7 +122,7 @@ public class LingData implements ILing, INBTSerializable<CompoundTag> {
         final CompoundTag tag = new CompoundTag();
         tag.putInt("v", DATA_VERSION);
         tag.putString("race", this.race.name());
-        tag.putString("element", this.element.name());
+        tag.putString("element", this.element.id().toString());
         tag.putBoolean("spaceAffinity", this.spaceAffinity);
         tag.putString("selectedWork", this.selectedWork);
         tag.putFloat("ling", this.ling);
@@ -146,11 +146,9 @@ public class LingData implements ILing, INBTSerializable<CompoundTag> {
             this.race = Race.byName(tag.getString("race"));
         }
         if (tag.contains("element")) {
-            try {
-                this.element = Element.valueOf(tag.getString("element").toUpperCase(java.util.Locale.ROOT));
-            } catch (final IllegalArgumentException ignored) {
-                this.element = Element.METAL;
-            }
+            // v1 存的是枚举名（"METAL"），v2 存完整 id（"hei:metal"），byName 两种都认
+            final Element parsed = Element.byName(tag.getString("element"));
+            this.element = parsed == null ? Element.METAL : parsed;
         }
         if (tag.contains("spaceAffinity")) {
             this.spaceAffinity = tag.getBoolean("spaceAffinity");

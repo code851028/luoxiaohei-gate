@@ -200,21 +200,27 @@ public final class HeiCommands {
                         })))
                 .then(Commands.literal("element")
                         .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        Element.values().stream().map(Element::name).toList(), builder))
                                 .executes(ctx -> {
                                     final ILing ling = lingOf(ctx.getSource());
                                     if (ling == null) {
                                         return 0;
                                     }
-                                    final String raw = StringArgumentType.getString(ctx, "name").toUpperCase(java.util.Locale.ROOT);
-                                    final Element element;
-                                    try {
-                                        element = Element.valueOf(raw);
-                                    } catch (final IllegalArgumentException exception) {
+                                    if (!(ling instanceof net.ltdiamond.hei.ling.YulingLing yuling)) {
+                                        ctx.getSource().sendFailure(Component.literal("[hei] 这个灵没有御灵属性"));
+                                        return 0;
+                                    }
+                                    final String raw = StringArgumentType.getString(ctx, "name");
+                                    final Element element = Element.byName(raw);
+                                    if (element == null) {
                                         ctx.getSource().sendFailure(Component.literal("[hei] 未知属性：" + raw));
                                         return 0;
                                     }
-                                    ling.setElement(element);
-                                    ctx.getSource().sendSuccess(() -> Component.literal("[hei] 御灵主属性设为 " + element.name()), false);
+                                    yuling.setElement(element);
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.literal("[hei] 御灵主属性设为 ").append(element.displayName()),
+                                            false);
                                     return 1;
                                 })))
                 .then(Commands.literal("metal").executes(ctx -> {

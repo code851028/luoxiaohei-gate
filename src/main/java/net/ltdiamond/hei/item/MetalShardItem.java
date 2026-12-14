@@ -2,6 +2,7 @@ package net.ltdiamond.hei.item;
 
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
+import net.ltdiamond.hei.ling.YulingLing;
 import net.ltdiamond.hei.metal.MetalControl;
 import net.ltdiamond.hei.metal.MetalShardEntity;
 import net.ltdiamond.hei.metal.MetalShards;
@@ -45,7 +46,7 @@ public class MetalShardItem extends Item {
         if (ling == null) {
             return InteractionResultHolder.pass(stack);
         }
-        if (ling.getElement() != Element.METAL) {
+        if (!(ling instanceof YulingLing yuling) || yuling.getElement() != Element.METAL) {
             player.displayClientMessage(Component.translatable("metal.hei.not_metal"), true);
             return InteractionResultHolder.fail(stack);
         }

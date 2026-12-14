@@ -2,7 +2,6 @@ package net.ltdiamond.hei.ling;
 
 import net.ltdiamond.hei.HeiConfig;
 import net.ltdiamond.hei.config.HeiTuning;
-import net.ltdiamond.hei.work.Element;
 import net.minecraft.nbt.CompoundTag;
 
 /**
@@ -28,16 +27,6 @@ public interface ILing {
     }
 
     Race getRace();
-
-    /** 御灵系主属性（金 / 木 / 水 / 火 / 土）。散灵效果按此判定。 */
-    Element getElement();
-
-    void setElement(Element element);
-
-    /** 是否拥有空间系（先天，1%）。空间系散灵会留下无主空间。 */
-    boolean hasSpaceAffinity();
-
-    void setSpaceAffinity(boolean value);
 
     void setRace(Race race);
 
