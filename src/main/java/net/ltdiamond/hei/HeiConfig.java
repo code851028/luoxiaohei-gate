@@ -108,6 +108,13 @@ public final class HeiConfig {
         // ---- 物品 ----
         public final ForgeConfigSpec.BooleanValue fangcunTrapsPlayers;
 
+        // ---- 传送门（issue #2） ----
+        public final ForgeConfigSpec.BooleanValue portalEnabled;
+        public final ForgeConfigSpec.DoubleValue portalRadius;
+        public final ForgeConfigSpec.DoubleValue portalReach;
+        public final ForgeConfigSpec.IntValue portalContactTicks;
+        public final ForgeConfigSpec.BooleanValue portalBidirectional;
+
         // ---- 每项做功的基础数值 ----
         public final WorkTuning lift;
         public final WorkTuning cut;
@@ -261,6 +268,24 @@ public final class HeiConfig {
             this.allowSpaceDestruction = builder
                     .comment("是否允许摧毁他人灵质空间。默认关闭，避免恶性 PvP。")
                     .define("allowSpaceDestruction", false);
+            builder.pop();
+
+            builder.push("portal");
+            this.portalEnabled = builder
+                    .comment("是否允许空间系放置传送门（issue #2）。")
+                    .define("portalEnabled", true);
+            this.portalRadius = builder
+                    .comment("传送门半径（格）。")
+                    .defineInRange("portalRadius", 1.2D, 0.5D, 4.0D);
+            this.portalReach = builder
+                    .comment("放置传送门的最远距离（格）。")
+                    .defineInRange("portalReach", 6.0D, 2.0D, 32.0D);
+            this.portalContactTicks = builder
+                    .comment("接触传送门多久后传送（tick）。10 tick = 0.5 秒。")
+                    .defineInRange("portalContactTicks", 10, 1, 100);
+            this.portalBidirectional = builder
+                    .comment("用 Z/X/C 释放的一对传送门是否双向；G 创建的起点恒为单向。")
+                    .define("portalBidirectional", true);
             builder.pop();
         }
     }

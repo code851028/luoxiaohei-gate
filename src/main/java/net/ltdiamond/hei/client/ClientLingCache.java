@@ -20,6 +20,7 @@ public final class ClientLingCache {
     private static float aura = 1.0F;
     private static String element = "hei:metal";
     private static String selectedWork = "";
+    private static boolean spaceAffinity;
 
     private ClientLingCache() {
     }
@@ -33,6 +34,7 @@ public final class ClientLingCache {
         aura = packet.aura();
         element = packet.element();
         selectedWork = packet.selectedWork();
+        spaceAffinity = packet.spaceAffinity();
     }
 
     public static boolean hasData() {
@@ -65,5 +67,9 @@ public final class ClientLingCache {
 
     public static String selectedWork() {
         return selectedWork;
+    }
+
+    public static boolean spaceAffinity() {
+        return spaceAffinity;
     }
 }

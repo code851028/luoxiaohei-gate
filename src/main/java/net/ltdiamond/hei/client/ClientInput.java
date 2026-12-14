@@ -2,6 +2,7 @@ package net.ltdiamond.hei.client;
 
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.HeiNetwork;
+import net.ltdiamond.hei.space.PortalManager;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
 import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
 import net.minecraft.client.Minecraft;
@@ -42,14 +43,35 @@ public final class ClientInput {
         while (HeiKeyMappings.CAST_WORK.consumeClick()) {
             castSelected(minecraft);
         }
+        // 传送门预览进行中时，G / V 让位给「脚下起点 / 面前方块终点」，
+        // 退出预览后恢复「感知 / 轮盘」的原功能。
         while (HeiKeyMappings.PERCEPTION.consumeClick()) {
-            HeiNetwork.CHANNEL.sendToServer(new PerceptionPulsePacket());
+            if (PortalClient.selecting()) {
+                PortalClient.confirmStart();
+            } else {
+                HeiNetwork.CHANNEL.sendToServer(new PerceptionPulsePacket());
+            }
         }
         while (HeiKeyMappings.OPEN_WHEEL.consumeClick()) {
-            if (minecraft.screen == null) {
+            if (PortalClient.selecting()) {
+                PortalClient.confirmEnd();
+            } else if (minecraft.screen == null) {
                 minecraft.setScreen(new WorkWheelScreen());
             }
         }
+        while (HeiKeyMappings.PORTAL_Z.consumeClick()) {
+            PortalClient.pressOrientation(PortalManager.PORTAL_Z);
+        }
+        while (HeiKeyMappings.PORTAL_X.consumeClick()) {
+            PortalClient.pressOrientation(PortalManager.PORTAL_X);
+        }
+        while (HeiKeyMappings.PORTAL_C.consumeClick()) {
+            PortalClient.pressOrientation(PortalManager.PORTAL_C);
+        }
+        while (HeiKeyMappings.PORTAL_CLOSE.consumeClick()) {
+            PortalClient.close();
+        }
+        PortalClient.tick(minecraft);
     }
 
     private static void castSelected(final Minecraft minecraft) {

@@ -4,6 +4,10 @@
   "key.hei.cast": "Cast Work",
   "key.hei.perception": "Perception Pulse",
   "key.hei.wheel": "Work Wheel",
+  "key.hei.portal_z": "Portal: normal along view (Z)",
+  "key.hei.portal_x": "Portal: normal horizontal (X)",
+  "key.hei.portal_c": "Portal: normal vertical (C)",
+  "key.hei.portal_close": "Close portals (K)",
   "screen.hei.wheel": "Select Work",
   "screen.hei.current": "Current: %s",
   "perception.hei.pulse": "Perception: %.0f blocks (%s)",
@@ -106,5 +110,17 @@
   "item.hei.yunceng_axe": "Yunceng Axe",
   "item.hei.yunceng_hoe": "Yunceng Hoe",
   "item.hei.yunceng_shovel": "Yunceng Shovel",
-  "item.hei.pollen_bomb.desc": "Bursts into a cloud of pollen that leaves living things reeling"
+  "item.hei.pollen_bomb.desc": "Bursts into a cloud of pollen that leaves living things reeling",
+
+  "portal.hei.disabled": "Portals are disabled",
+  "portal.hei.no_space": "You need Space affinity to open a portal",
+  "portal.hei.exists": "You already have portals - press K to close them",
+  "portal.hei.no_room": "Not enough room for a portal here",
+  "portal.hei.need_block": "Aim at a block surface",
+  "portal.hei.no_exit": "No exit found behind the block",
+  "portal.hei.start_placed": "Portal start placed",
+  "portal.hei.pair_placed": "Portals linked",
+  "portal.hei.wall_placed": "Solo portal placed, exit behind the block",
+  "portal.hei.closed": "Portals closed",
+  "portal.hei.none": "No portal to close"
 }

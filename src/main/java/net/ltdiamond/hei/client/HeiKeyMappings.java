@@ -42,6 +42,32 @@ public final class HeiKeyMappings {
             "key.categories.hei"
     );
 
+    // ---- 传送门（issue #2）：Z/X/C 进入预览并选朝向，同键再按释放 ----
+    public static final KeyMapping PORTAL_Z = new KeyMapping(
+            "key.hei.portal_z",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_Z,
+            "key.categories.hei"
+    );
+    public static final KeyMapping PORTAL_X = new KeyMapping(
+            "key.hei.portal_x",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_X,
+            "key.categories.hei"
+    );
+    public static final KeyMapping PORTAL_C = new KeyMapping(
+            "key.hei.portal_c",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_C,
+            "key.categories.hei"
+    );
+    public static final KeyMapping PORTAL_CLOSE = new KeyMapping(
+            "key.hei.portal_close",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_K,
+            "key.categories.hei"
+    );
+
     private HeiKeyMappings() {
     }
 
@@ -50,5 +76,9 @@ public final class HeiKeyMappings {
         event.register(CAST_WORK);
         event.register(PERCEPTION);
         event.register(OPEN_WHEEL);
+        event.register(PORTAL_Z);
+        event.register(PORTAL_X);
+        event.register(PORTAL_C);
+        event.register(PORTAL_CLOSE);
     }
 }

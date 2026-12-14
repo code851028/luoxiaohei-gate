@@ -71,7 +71,8 @@ public final class LingEvents {
                         ling.getRadiusCap(),
                         AuraHelper.auraAt(player.serverLevel(), player.blockPosition()),
                         elementId,
-                        ling.getSelectedWork()
+                        ling.getSelectedWork(),
+                        ling instanceof SpaceLing space && space.hasSpaceAffinity()
                 ));
     }
 

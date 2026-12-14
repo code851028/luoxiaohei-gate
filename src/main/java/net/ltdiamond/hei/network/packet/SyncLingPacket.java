@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * <p>只在数值变化或定期刷新时发送，避免每 tick 发包。</p>
  */
 public record SyncLingPacket(float ling, float maxLing, int radius, int radiusCap,
-                             float aura, String element, String selectedWork) {
+                             float aura, String element, String selectedWork, boolean spaceAffinity) {
 
     public static void encode(final SyncLingPacket packet, final FriendlyByteBuf buf) {
         buf.writeFloat(packet.ling);
@@ -24,6 +24,7 @@ public record SyncLingPacket(float ling, float maxLing, int radius, int radiusCa
         buf.writeFloat(packet.aura);
         buf.writeUtf(packet.element, 32);
         buf.writeUtf(packet.selectedWork, 128);
+        buf.writeBoolean(packet.spaceAffinity);
     }
 
     public static SyncLingPacket decode(final FriendlyByteBuf buf) {
@@ -34,7 +35,8 @@ public record SyncLingPacket(float ling, float maxLing, int radius, int radiusCa
                 buf.readVarInt(),
                 buf.readFloat(),
                 buf.readUtf(32),
-                buf.readUtf(128)
+                buf.readUtf(128),
+                buf.readBoolean()
         );
     }
 

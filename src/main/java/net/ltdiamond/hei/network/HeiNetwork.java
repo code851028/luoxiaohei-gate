@@ -4,6 +4,7 @@ import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
 import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
 import net.ltdiamond.hei.network.packet.PerceptionResultPacket;
+import net.ltdiamond.hei.network.packet.PortalActionPacket;
 import net.ltdiamond.hei.network.packet.SelectWorkPacket;
 import net.ltdiamond.hei.network.packet.SyncLingPacket;
 import net.ltdiamond.hei.network.packet.WorkListPacket;
@@ -23,8 +24,11 @@ import net.minecraftforge.network.simple.SimpleChannel;
  */
 public final class HeiNetwork {
 
-    /** 协议版本：改动包结构时 +1。v2 起 SyncLing 带灵气浓度。 */
-    public static final String PROTOCOL = "2";
+    /**
+     * 协议版本：改动包结构时 +1。
+     * v2 起 SyncLing 带灵气浓度；v3 起带空间亲和并新增 PortalActionPacket。
+     */
+    public static final String PROTOCOL = "3";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(HeiMod.MOD_ID, "main"))
@@ -50,6 +54,8 @@ public final class HeiNetwork {
                 PerceptionPulsePacket::encode, PerceptionPulsePacket::decode, PerceptionPulsePacket::handle);
         CHANNEL.registerMessage(id++, PerceptionResultPacket.class,
                 PerceptionResultPacket::encode, PerceptionResultPacket::decode, PerceptionResultPacket::handle);
+        CHANNEL.registerMessage(id++, PortalActionPacket.class,
+                PortalActionPacket::encode, PortalActionPacket::decode, PortalActionPacket::handle);
         HeiMod.LOGGER.debug("[hei] 网络通道已注册（协议 {}，{} 个包）", PROTOCOL, id);
     }
 }

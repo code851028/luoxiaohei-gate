@@ -4,6 +4,10 @@
   "key.hei.cast": "施放做功",
   "key.hei.perception": "感知脉冲",
   "key.hei.wheel": "做功轮盘",
+  "key.hei.portal_z": "传送门：法向共线(Z)",
+  "key.hei.portal_x": "传送门：法向水平(X)",
+  "key.hei.portal_c": "传送门：法向竖直(C)",
+  "key.hei.portal_close": "关闭传送门(K)",
   "screen.hei.wheel": "选择做功",
   "screen.hei.current": "当前：%s",
   "perception.hei.pulse": "感知展开：%.0f 格（%s）",
@@ -106,5 +110,17 @@
   "item.hei.yunceng_axe": "云层斧",
   "item.hei.yunceng_hoe": "云层锄",
   "item.hei.yunceng_shovel": "云层铲",
-  "item.hei.pollen_bomb.desc": "掷出后炸开一团花粉，能呛得活物站不稳"
+  "item.hei.pollen_bomb.desc": "掷出后炸开一团花粉，能呛得活物站不稳",
+
+  "portal.hei.disabled": "传送门功能已关闭",
+  "portal.hei.no_space": "需要空间系才能打开传送门",
+  "portal.hei.exists": "已有传送门，按 K 关闭",
+  "portal.hei.no_room": "这里放不下传送门（空间不足）",
+  "portal.hei.need_block": "需要对着方块表面",
+  "portal.hei.no_exit": "方块后面找不到出口",
+  "portal.hei.start_placed": "起点已放下",
+  "portal.hei.pair_placed": "传送门已连通",
+  "portal.hei.wall_placed": "单门已放下，出口在方块后方",
+  "portal.hei.closed": "传送门已关闭",
+  "portal.hei.none": "没有可关闭的传送门"
 }

@@ -3,6 +3,7 @@ package net.ltdiamond.hei.registry;
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.entity.PollenBombEntity;
 import net.ltdiamond.hei.metal.MetalShardEntity;
+import net.ltdiamond.hei.space.PortalEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -36,6 +37,15 @@ public final class ModEntities {
                     .clientTrackingRange(6)
                     .updateInterval(2)
                     .build("metal_shard"));
+
+    /** 传送门（issue #2）：圆形实体门，表现靠服务端粒子。 */
+    public static final RegistryObject<EntityType<PortalEntity>> PORTAL =
+            ENTITIES.register("portal", () -> EntityType.Builder
+                    .<PortalEntity>of(PortalEntity::new, MobCategory.MISC)
+                    .sized(0.2F, 0.2F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build("portal"));
 
     private ModEntities() {
     }

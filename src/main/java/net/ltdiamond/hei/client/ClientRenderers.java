@@ -27,5 +27,7 @@ public final class ClientRenderers {
                 context -> new ThrownItemRenderer<>(context, 1.0F, true));
         // 金属片：自己的渲染器，立起来自转 + 全亮度，夜间也能看清
         event.registerEntityRenderer(ModEntities.METAL_SHARD.get(), MetalShardRenderer::new);
+        // 传送门：空渲染器，表现交给服务端粒子
+        event.registerEntityRenderer(ModEntities.PORTAL.get(), PortalRenderer::new);
     }
 }
