@@ -347,8 +347,11 @@ for name, kind, color in PLANTS:
     finish(img, name).save(os.path.join(BLOCK_TEX, name + ".png"))
     write_json(os.path.join(BLOCKSTATES, name + ".json"),
                {"variants": {"": {"model": "hei:block/" + name}}})
+    # render_type 必须显式声明：1.20.1 的方块模型默认走 solid 层，
+    # 不写 cutout 的话贴图里的 alpha 像素会被渲染成黑色。
     write_json(os.path.join(BLOCK_MODELS, name + ".json"),
                {"parent": "minecraft:block/cross",
+                "render_type": "minecraft:cutout",
                 "textures": {"cross": "hei:block/" + name}})
     write_json(os.path.join(ITEM_MODELS, name + ".json"),
                {"parent": "hei:block/" + name})
