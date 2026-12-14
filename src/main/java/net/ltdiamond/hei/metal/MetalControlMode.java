@@ -16,29 +16,36 @@ import net.minecraft.world.entity.player.Player;
  * 玩家带着金属片，用不同键位切换行为。键位随熟练度逐级「领悟」，
  * 未领悟时按键无效——这是本模组唯一采用键位解锁的能力。</p>
  *
- * <p>实现状态（P1）：真正生效的只有「悬浮 / 发射」两种——手持金属片右键收片入阵、
- * 潜行右键全部射出，见 {@code MetalShardItem}。其余模式的
- * {@link #keyCode()} 是**规划中的键位**，暂未注册成 {@code KeyMapping}：
- * 原定的 V/R/G 与「轮盘 / 施放 / 感知」冲突，等金系实体玩法定型后再统一分配，
- * 免得先占键位再改，玩家习惯来回重置。</p>
+ * <p>键位（全部学习解锁，{@link #masteryRequired()} 未达到时按键只提示「尚未领悟」）：</p>
+ * <ul>
+ *     <li>{@code J} 发射：把当前金属片全部沿视线射出；</li>
+ *     <li>{@code L} 召回：在外的金属片全部飞回；</li>
+ *     <li>{@code H} 自由引导：<b>按住</b>，金属片跟随准星所指的位置飞行；</li>
+ *     <li>{@code B} 编阵：环绕收拢成阵，自动切割靠近的敌人；</li>
+ *     <li>{@code N} 变形：剑 / 镖 / 盘 三态循环（影响伤害、速度、环绕半径）；</li>
+ *     <li>{@code U} 追踪：锁定准星前方的活物，下一次发射会拐弯追过去。</li>
+ * </ul>
  *
- * <p>{@code keyCode} 使用 GLFW 键值常量（V=86, R=82, X=88, F=70, G=71, H=72）。
+ * <p>另外手持金属片物品：右键收一片入阵（悬浮），潜行右键全部射出。
+ * 键位与物品操作并存，互不替代。</p>
+ *
+ * <p>{@code keyCode} 使用 GLFW 键值常量（J=74, L=76, H=72, B=66, N=78, U=85）。
  * 这里刻意不 import GLFW，避免服务端类加载问题。</p>
  */
 public enum MetalControlMode {
 
     /** 发射：把当前金属片沿视线射出。 */
-    LAUNCH("launch", 86, 0.0F),
+    LAUNCH("launch", 74, 0.0F),
     /** 召回：所有在外的金属片飞回。 */
-    RECALL("recall", 82, 20.0F),
+    RECALL("recall", 76, 20.0F),
     /** 自由引导：按住后由玩家自主控制金属片的飞行姿态。 */
-    GUIDE("guide", 88, 30.0F),
+    GUIDE("guide", 72, 30.0F),
     /** 编阵：金属片环绕自身，自动格挡与切割。 */
-    FORMATION("formation", 70, 40.0F),
+    FORMATION("formation", 66, 40.0F),
     /** 变形：切换金属片形态（剑 / 镖 / 盘）。 */
-    MORPH("morph", 71, 60.0F),
+    MORPH("morph", 78, 60.0F),
     /** 追踪：下一发金属片锁定目标。 */
-    TRACK("track", 72, 80.0F);
+    TRACK("track", 85, 80.0F);
 
     private final String id;
     private final int keyCode;

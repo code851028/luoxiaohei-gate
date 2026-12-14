@@ -3,6 +3,7 @@ package net.ltdiamond.hei.item;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.ling.YulingLing;
+import net.ltdiamond.hei.metal.MetalActions;
 import net.ltdiamond.hei.metal.MetalControl;
 import net.ltdiamond.hei.metal.MetalShardEntity;
 import net.ltdiamond.hei.metal.MetalShards;
@@ -53,18 +54,11 @@ public class MetalShardItem extends Item {
 
         final List<MetalShardEntity> shards = MetalShards.ownedBy(player);
 
-        // 潜行：全部射出
+        // 潜行：全部射出（与 J 键效果相同，保留物品操作习惯）
         if (player.isShiftKeyDown()) {
-            if (shards.isEmpty()) {
-                player.displayClientMessage(Component.translatable("metal.hei.no_shard"), true);
-                return InteractionResultHolder.pass(stack);
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                MetalActions.launchAll(serverPlayer, ling);
             }
-            final float damage = MetalShards.damageFor(ling);
-            for (final MetalShardEntity shard : shards) {
-                shard.setDamage(damage);
-                shard.launch(player.getLookAngle());
-            }
-            ling.addMastery(MetalControl.MASTERY_KEY, 0.15F);
             return InteractionResultHolder.success(stack);
         }
 

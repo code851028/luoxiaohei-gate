@@ -2,6 +2,8 @@ package net.ltdiamond.hei.client;
 
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.HeiNetwork;
+import net.ltdiamond.hei.metal.MetalControlMode;
+import net.ltdiamond.hei.network.packet.MetalModePacket;
 import net.ltdiamond.hei.space.PortalManager;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
 import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
@@ -72,6 +74,34 @@ public final class ClientInput {
             PortalClient.close();
         }
         PortalClient.tick(minecraft);
+
+        // 金系模式键：J 发射、L 召回、H 按住引导、B 编阵、N 变形、U 追踪
+        while (HeiKeyMappings.METAL_LAUNCH.consumeClick()) {
+            sendMetalMode(MetalControlMode.LAUNCH.ordinal(), true);
+        }
+        while (HeiKeyMappings.METAL_RECALL.consumeClick()) {
+            sendMetalMode(MetalControlMode.RECALL.ordinal(), true);
+        }
+        while (HeiKeyMappings.METAL_FORMATION.consumeClick()) {
+            sendMetalMode(MetalControlMode.FORMATION.ordinal(), true);
+        }
+        while (HeiKeyMappings.METAL_MORPH.consumeClick()) {
+            sendMetalMode(MetalControlMode.MORPH.ordinal(), true);
+        }
+        while (HeiKeyMappings.METAL_TRACK.consumeClick()) {
+            sendMetalMode(MetalControlMode.TRACK.ordinal(), true);
+        }
+        final boolean guideDown = HeiKeyMappings.METAL_GUIDE.isDown();
+        if (guideDown != guideHeld) {
+            guideHeld = guideDown;
+            sendMetalMode(MetalControlMode.GUIDE.ordinal(), guideDown);
+        }
+    }
+
+    private static boolean guideHeld;
+
+    private static void sendMetalMode(final int mode, final boolean active) {
+        HeiNetwork.CHANNEL.sendToServer(new MetalModePacket(mode, active));
     }
 
     private static void castSelected(final Minecraft minecraft) {

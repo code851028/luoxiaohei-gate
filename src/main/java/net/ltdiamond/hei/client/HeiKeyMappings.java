@@ -68,6 +68,20 @@ public final class HeiKeyMappings {
             "key.categories.hei"
     );
 
+    // ---- 金系模式键（学习解锁：熟练度不足时服务端只回「尚未领悟」） ----
+    public static final KeyMapping METAL_LAUNCH = new KeyMapping(
+            "key.hei.metal_launch", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.hei");
+    public static final KeyMapping METAL_RECALL = new KeyMapping(
+            "key.hei.metal_recall", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.hei");
+    public static final KeyMapping METAL_GUIDE = new KeyMapping(
+            "key.hei.metal_guide", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.hei");
+    public static final KeyMapping METAL_FORMATION = new KeyMapping(
+            "key.hei.metal_formation", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.hei");
+    public static final KeyMapping METAL_MORPH = new KeyMapping(
+            "key.hei.metal_morph", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.hei");
+    public static final KeyMapping METAL_TRACK = new KeyMapping(
+            "key.hei.metal_track", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.hei");
+
     private HeiKeyMappings() {
     }
 
@@ -80,5 +94,11 @@ public final class HeiKeyMappings {
         event.register(PORTAL_X);
         event.register(PORTAL_C);
         event.register(PORTAL_CLOSE);
+        event.register(METAL_LAUNCH);
+        event.register(METAL_RECALL);
+        event.register(METAL_GUIDE);
+        event.register(METAL_FORMATION);
+        event.register(METAL_MORPH);
+        event.register(METAL_TRACK);
     }
 }

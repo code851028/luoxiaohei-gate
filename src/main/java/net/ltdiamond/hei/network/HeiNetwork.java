@@ -3,6 +3,7 @@ package net.ltdiamond.hei.network;
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
 import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
+import net.ltdiamond.hei.network.packet.MetalModePacket;
 import net.ltdiamond.hei.network.packet.PerceptionResultPacket;
 import net.ltdiamond.hei.network.packet.PortalActionPacket;
 import net.ltdiamond.hei.network.packet.SelectWorkPacket;
@@ -26,9 +27,9 @@ public final class HeiNetwork {
 
     /**
      * 协议版本：改动包结构时 +1。
-     * v2 起 SyncLing 带灵气浓度；v3 起带空间亲和并新增 PortalActionPacket。
+     * v2 起 SyncLing 带灵气浓度；v3 起带空间亲和并新增 PortalActionPacket；v4 起新增 MetalModePacket。
      */
-    public static final String PROTOCOL = "3";
+    public static final String PROTOCOL = "4";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(HeiMod.MOD_ID, "main"))
@@ -56,6 +57,8 @@ public final class HeiNetwork {
                 PerceptionResultPacket::encode, PerceptionResultPacket::decode, PerceptionResultPacket::handle);
         CHANNEL.registerMessage(id++, PortalActionPacket.class,
                 PortalActionPacket::encode, PortalActionPacket::decode, PortalActionPacket::handle);
+        CHANNEL.registerMessage(id++, MetalModePacket.class,
+                MetalModePacket::encode, MetalModePacket::decode, MetalModePacket::handle);
         HeiMod.LOGGER.debug("[hei] 网络通道已注册（协议 {}，{} 个包）", PROTOCOL, id);
     }
 }

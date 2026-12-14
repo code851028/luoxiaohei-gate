@@ -3,6 +3,7 @@ package net.ltdiamond.hei.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.ltdiamond.hei.metal.MetalShardEntity;
+import net.ltdiamond.hei.metal.MetalState;
 import net.ltdiamond.hei.registry.ModItems;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -52,7 +53,16 @@ public class MetalShardRenderer extends EntityRenderer<MetalShardEntity> {
         pose.mulPose(Axis.YP.rotationDegrees(spin));
         // 稍微倾斜，能看出厚度
         pose.mulPose(Axis.XP.rotationDegrees(18.0F));
-        final float scale = entity.state() == MetalShardEntity.STATE_FLYING ? 1.15F : 1.0F;
+        // 形态（剑 / 镖 / 盘）决定大小；飞行时再额外放大一点形成速度感
+        float morphScale = 1.0F;
+        if (entity.morph() == MetalState.MORPH_SWORD) {
+            morphScale = 1.35F;
+        } else if (entity.morph() == MetalState.MORPH_DART) {
+            morphScale = 0.80F;
+        } else if (entity.morph() == MetalState.MORPH_DISK) {
+            morphScale = 1.15F;
+        }
+        final float scale = morphScale * (entity.state() == MetalShardEntity.STATE_FLYING ? 1.15F : 1.0F);
         pose.scale(scale, scale, scale);
 
         // 渲染器是在 Minecraft 构造中途注册的，那时 ItemRenderer 还不一定存在，
