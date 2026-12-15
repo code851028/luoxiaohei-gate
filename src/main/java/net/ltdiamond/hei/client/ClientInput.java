@@ -4,6 +4,7 @@ import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.metal.MetalControlMode;
 import net.ltdiamond.hei.network.packet.MetalModePacket;
+import net.ltdiamond.hei.network.packet.SpaceActionPacket;
 import net.ltdiamond.hei.network.packet.SpaceRuleRequestPacket;
 import net.ltdiamond.hei.space.PortalManager;
 import net.ltdiamond.hei.space.SpiritSpace;
@@ -97,6 +98,13 @@ public final class ClientInput {
         if (guideDown != guideHeld) {
             guideHeld = guideDown;
             sendMetalMode(MetalControlMode.GUIDE.ordinal(), guideDown);
+        }
+
+        // 进入 / 离开自己的灵质空间（O 键）
+        while (HeiKeyMappings.SPACE_TOGGLE.consumeClick()) {
+            final boolean inSpace = minecraft.level != null
+                    && minecraft.level.dimension().equals(SpiritSpace.DIMENSION);
+            HeiNetwork.CHANNEL.sendToServer(new SpaceActionPacket(!inSpace));
         }
 
         // 空间规则面板：只在灵质空间里可打开

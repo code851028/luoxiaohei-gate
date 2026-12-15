@@ -401,7 +401,7 @@ def draw_barrier(color):
 SOLID_BLOCKS = [
     ("void_block", draw_void, (252, 252, 255), "minecraft:cutout"),
     ("void_floor", draw_void_floor, (248, 249, 252), "minecraft:cutout"),
-    ("space_barrier", draw_barrier, (255, 255, 255), "minecraft:translucent"),
+    ("space_barrier", draw_void, (252, 252, 255), "minecraft:cutout"),
 ]
 
 

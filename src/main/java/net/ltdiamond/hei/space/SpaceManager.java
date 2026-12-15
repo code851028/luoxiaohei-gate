@@ -79,6 +79,10 @@ public final class SpaceManager {
     /** 以访客身份进入房主的空间（需要白名单）。 */
     public static boolean visit(final ServerPlayer visitor, final ServerPlayer owner) {
         final SpiritSpaceData data = SpiritSpaceData.get(visitor.server.overworld());
+        // 访问自己的空间不需要进白名单
+        if (owner.getUUID().equals(visitor.getUUID())) {
+            return enter(visitor);
+        }
         if (!data.isVisitor(owner.getUUID(), visitor.getUUID())) {
             visitor.displayClientMessage(Component.translatable("space.hei.not_invited"), true);
             return false;
@@ -134,7 +138,7 @@ public final class SpaceManager {
      * <p>形状（docs/01 5.3）：圆形、白色、空。</p>
      * <ul>
      *     <li>地面：半径为 R 的空境平面圆盘；</li>
-     *     <li>墙壁与天花板：不可破坏的空间壁垒，高度 2R；</li>
+     *     <li>墙壁与天花板：纯白色不透明的空境方块，高度 2R（贴合原著「白的、空的」）；</li>
      *     <li>内部除入口地板外不放任何东西，玩家自己建。</li>
      * </ul>
      */
@@ -148,7 +152,7 @@ public final class SpaceManager {
         final int topY = floorY + radius * 2;
 
         final BlockState floorState = ModBlocks.VOID_FLOOR.get().defaultBlockState();
-        final BlockState wallState = ModBlocks.SPACE_BARRIER.get().defaultBlockState();
+        final BlockState wallState = ModBlocks.VOID_BLOCK.get().defaultBlockState();
 
         // 地面圆盘
         for (int dx = -radius; dx <= radius; dx++) {

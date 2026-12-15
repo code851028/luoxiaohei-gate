@@ -86,6 +86,10 @@ public final class HeiKeyMappings {
     public static final KeyMapping SPACE_RULES = new KeyMapping(
             "key.hei.space_rules", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, "key.categories.hei");
 
+    /** 进入 / 离开灵质空间（自己空间；离开则回到进入前的位置）。 */
+    public static final KeyMapping SPACE_TOGGLE = new KeyMapping(
+            "key.hei.space_toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.hei");
+
     private HeiKeyMappings() {
     }
 
@@ -105,5 +109,6 @@ public final class HeiKeyMappings {
         event.register(METAL_MORPH);
         event.register(METAL_TRACK);
         event.register(SPACE_RULES);
+        event.register(SPACE_TOGGLE);
     }
 }
