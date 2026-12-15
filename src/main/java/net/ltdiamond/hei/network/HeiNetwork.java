@@ -34,11 +34,24 @@ public final class HeiNetwork {
      */
     public static final String PROTOCOL = "5";
 
+    /**
+     * 是否允许没有本模组的客户端（vanilla / 缺少通道的 Forge 客户端）连入。
+     *
+     * <p>仅用于自动化测试（例如用无头客户端驱动服务端逻辑）：
+     * 启动服务端时加 {@code -Dhei.acceptVanillaClients=true} 才会生效。
+     * 默认关闭，因为缺少本模组的客户端缺少方块/物品注册，进来只会看到错乱的方块。</p>
+     */
+    private static final boolean ACCEPT_VANILLA = Boolean.getBoolean("hei.acceptVanillaClients");
+
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(HeiMod.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL)
-            .clientAcceptedVersions(PROTOCOL::equals)
-            .serverAcceptedVersions(PROTOCOL::equals)
+            .clientAcceptedVersions(ACCEPT_VANILLA
+                    ? NetworkRegistry.acceptMissingOr(PROTOCOL::equals)
+                    : PROTOCOL::equals)
+            .serverAcceptedVersions(ACCEPT_VANILLA
+                    ? NetworkRegistry.acceptMissingOr(PROTOCOL::equals)
+                    : PROTOCOL::equals)
             .simpleChannel();
 
     private HeiNetwork() {

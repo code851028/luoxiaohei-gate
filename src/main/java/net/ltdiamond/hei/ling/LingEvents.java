@@ -1,9 +1,11 @@
 package net.ltdiamond.hei.ling;
 
 import net.ltdiamond.hei.HeiMod;
+import net.ltdiamond.hei.config.HeiSettings;
 import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.network.packet.SyncLingPacket;
 import net.ltdiamond.hei.network.packet.WorkListPacket;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
@@ -48,8 +50,32 @@ public final class LingEvents {
     @SubscribeEvent
     public static void onLogin(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            rollSpaceAffinity(player);
             syncTo(player);
             HeiNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), WorkListPacket.current());
+        }
+    }
+
+    /**
+     * 首次登录时按概率掷一次「空间亲和」。
+     *
+     * <p>空间系先天、稀有（默认 1%），且不能通过修炼获得，所以只在这里掷一次，
+     * 用实体的持久 NBT 记录「已经掷过」，避免每次登录重复抽奖。</p>
+     */
+    private static void rollSpaceAffinity(final ServerPlayer player) {
+        final net.minecraft.nbt.CompoundTag persistent = player.getPersistentData();
+        if (persistent.getBoolean("hei_affinity_rolled")) {
+            return;
+        }
+        persistent.putBoolean("hei_affinity_rolled", true);
+        final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+        if (!(ling instanceof SpaceLing space) || space.hasSpaceAffinity()) {
+            return;
+        }
+        final double chance = HeiSettings.spaceAffinity(player.serverLevel());
+        if (chance > 0.0D && player.getRandom().nextDouble() < chance) {
+            space.setSpaceAffinity(true);
+            player.displayClientMessage(Component.translatable("space.hei.awakened"), false);
         }
     }
 

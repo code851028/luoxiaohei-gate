@@ -157,5 +157,6 @@
   "space.hei.rule.applied": "规则已更新",
   "space.hei.rule.locked_direction": "空间半径需 ≥ %s 才能改方向",
   "space.hei.rule.locked_strength": "空间半径需 ≥ %s 才能改强度",
-  "space.hei.rule.locked_zero": "空间半径需 ≥ %s 才能开启零重力"
+  "space.hei.rule.locked_zero": "空间半径需 ≥ %s 才能开启零重力",
+  "space.hei.awakened": "你觉醒了空间系：灵质空间与传送门向你敞开"
 }

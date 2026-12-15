@@ -157,5 +157,6 @@
   "space.hei.rule.applied": "Rules updated",
   "space.hei.rule.locked_direction": "Space radius must be >= %s to change direction",
   "space.hei.rule.locked_strength": "Space radius must be >= %s to change strength",
-  "space.hei.rule.locked_zero": "Space radius must be >= %s to enable zero gravity"
+  "space.hei.rule.locked_zero": "Space radius must be >= %s to enable zero gravity",
+  "space.hei.awakened": "You have awakened Space affinity: spirit spaces and portals are open to you"
 }
