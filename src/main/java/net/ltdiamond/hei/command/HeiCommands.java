@@ -261,7 +261,7 @@ public final class HeiCommands {
                                                 ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
                                                 return 0;
                                             }
-                                            final ServerPlayer target = targets.get(0);
+                                            final ServerPlayer target = targets.iterator().next();
                                             net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
                                                     .addVisitor(owner.getUUID(), target.getUUID());
                                             ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已邀请 " + target.getGameProfile().getName()), false);
@@ -276,7 +276,7 @@ public final class HeiCommands {
                                                 ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
                                                 return 0;
                                             }
-                                            final ServerPlayer target = targets.get(0);
+                                            final ServerPlayer target = targets.iterator().next();
                                             net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
                                                     .removeVisitor(owner.getUUID(), target.getUUID());
                                             ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已移除 " + target.getGameProfile().getName()), false);
@@ -291,7 +291,7 @@ public final class HeiCommands {
                                                 ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
                                                 return 0;
                                             }
-                                            final ServerPlayer owner = targets.get(0);
+                                            final ServerPlayer owner = targets.iterator().next();
                                             net.ltdiamond.hei.space.SpaceManager.visit(visitor, owner);
                                             return 1;
                                         })))
