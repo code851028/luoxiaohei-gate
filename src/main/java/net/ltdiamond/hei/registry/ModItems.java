@@ -44,6 +44,11 @@ public final class ModItems {
     public static final RegistryObject<Item> XULING_GRASS = blockItem("xuling_grass", ModBlocks.XULING_GRASS);
     public static final RegistryObject<Item> BAOJU = blockItem("baoju", ModBlocks.BAOJU);
 
+    // ---- 灵质空间方块 ----
+    public static final RegistryObject<Item> VOID_BLOCK = blockItem("void_block", ModBlocks.VOID_BLOCK);
+    public static final RegistryObject<Item> VOID_FLOOR = blockItem("void_floor", ModBlocks.VOID_FLOOR);
+    public static final RegistryObject<Item> SPACE_BARRIER = blockItem("space_barrier", ModBlocks.SPACE_BARRIER);
+
     // ---- 材料与产物 ----
     /** 金属片：金系操控的实体。 */
     public static final RegistryObject<Item> METAL_SHARD =

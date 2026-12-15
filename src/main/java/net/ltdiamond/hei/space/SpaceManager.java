@@ -4,6 +4,7 @@ import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.ling.LingEvents;
+import net.ltdiamond.hei.registry.ModBlocks;
 import net.ltdiamond.hei.scatter.MasterlessSpaceData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 进出灵质空间。
@@ -21,8 +23,6 @@ import net.minecraft.world.level.block.Blocks;
  * 之后玩家自己建造。离开时回到进入前的位置。</p>
  */
 public final class SpaceManager {
-
-    private static final int PLATFORM_RADIUS = 4;
 
     private SpaceManager() {
     }
@@ -38,7 +38,7 @@ public final class SpaceManager {
         final SpiritSpaceData data = SpiritSpaceData.get(player.server.overworld());
         final int slot = data.slotFor(player.getUUID());
         final BlockPos origin = SpiritSpace.originOf(slot);
-        ensurePlatform(spaceLevel, origin);
+        ensurePlatform(spaceLevel, origin, roomRadius(player));
 
         data.setReturnPoint(player.getUUID(), player.level().dimension().location(), player.blockPosition());
         player.teleportTo(spaceLevel,
@@ -90,7 +90,7 @@ public final class SpaceManager {
         }
         final int slot = data.slotFor(owner.getUUID());
         final BlockPos origin = SpiritSpace.originOf(slot);
-        ensurePlatform(spaceLevel, origin);
+        ensurePlatform(spaceLevel, origin, roomRadius(owner));
         data.setReturnPoint(visitor.getUUID(), visitor.level().dimension().location(), visitor.blockPosition());
         visitor.teleportTo(spaceLevel,
                 origin.getX() + 0.5D,
@@ -121,21 +121,63 @@ public final class SpaceManager {
         return true;
     }
 
-    /** 第一次进入时铺地板；已有地板就跳过。 */
-    private static void ensurePlatform(final ServerLevel level, final BlockPos origin) {
+    /** 房间半径：至少 8 格，最多 24 格（再大会让一次铺块变得很卡）。 */
+    private static int roomRadius(final ServerPlayer player) {
+        final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+        final int radius = ling == null ? 8 : ling.getRadius();
+        return Math.max(8, Math.min(24, radius));
+    }
+
+    /**
+     * 第一次进入时把白色空间搭出来；已有地面就跳过。
+     *
+     * <p>形状（docs/01 5.3）：圆形、白色、空。</p>
+     * <ul>
+     *     <li>地面：半径为 R 的空境平面圆盘；</li>
+     *     <li>墙壁与天花板：不可破坏的空间壁垒，高度 2R；</li>
+     *     <li>内部除入口地板外不放任何东西，玩家自己建。</li>
+     * </ul>
+     */
+    private static void ensurePlatform(final ServerLevel level, final BlockPos origin, final int requestedRadius) {
         final BlockPos floor = origin.below();
         if (!level.getBlockState(floor).isAir()) {
             return;
         }
-        for (int dx = -PLATFORM_RADIUS; dx <= PLATFORM_RADIUS; dx++) {
-            for (int dz = -PLATFORM_RADIUS; dz <= PLATFORM_RADIUS; dz++) {
-                level.setBlockAndUpdate(floor.offset(dx, 0, dz), Blocks.WHITE_CONCRETE.defaultBlockState());
-                for (int dy = 1; dy <= 3; dy++) {
-                    level.setBlockAndUpdate(floor.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
+        final int radius = Math.max(8, Math.min(24, requestedRadius));
+        final int floorY = floor.getY();
+        final int topY = floorY + radius * 2;
+
+        final BlockState floorState = ModBlocks.VOID_FLOOR.get().defaultBlockState();
+        final BlockState wallState = ModBlocks.SPACE_BARRIER.get().defaultBlockState();
+
+        // 地面圆盘
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz <= radius * radius) {
+                    level.setBlock(floor.offset(dx, 0, dz), floorState, 2);
                 }
             }
         }
-        // 入口标记：正中央一盏灯，方便找回原点
-        level.setBlockAndUpdate(origin.above(3), Blocks.SEA_LANTERN.defaultBlockState());
+        // 外墙（圆柱）与天花板
+        final int wallRadius = radius + 1;
+        for (int y = floorY + 1; y <= topY; y++) {
+            for (int dx = -wallRadius - 1; dx <= wallRadius + 1; dx++) {
+                for (int dz = -wallRadius - 1; dz <= wallRadius + 1; dz++) {
+                    final double distance = Math.sqrt(dx * dx + dz * dz);
+                    if (Math.abs(distance - wallRadius) <= 0.5D) {
+                        level.setBlock(new BlockPos(origin.getX() + dx, y, origin.getZ() + dz), wallState, 2);
+                    }
+                }
+            }
+        }
+        for (int dx = -wallRadius; dx <= wallRadius; dx++) {
+            for (int dz = -wallRadius; dz <= wallRadius; dz++) {
+                if (dx * dx + dz * dz <= wallRadius * wallRadius) {
+                    level.setBlock(new BlockPos(origin.getX() + dx, topY, origin.getZ() + dz), wallState, 2);
+                }
+            }
+        }
+        // 清掉旧版本可能残留的灯（以前入口上方放海晶灯）
+        level.setBlock(origin.above(3), Blocks.AIR.defaultBlockState(), 2);
     }
 }

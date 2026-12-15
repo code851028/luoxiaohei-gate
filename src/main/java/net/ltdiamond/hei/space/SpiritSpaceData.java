@@ -32,6 +32,7 @@ public class SpiritSpaceData extends SavedData {
     private final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
     private final Map<UUID, Set<UUID>> visitors = new HashMap<>();
     private final Map<UUID, SpaceGravity> gravities = new HashMap<>();
+    private final Map<UUID, SpaceGravityDirection> directions = new HashMap<>();
     private int nextSlot;
 
     public static SpiritSpaceData get(final ServerLevel overworld) {
@@ -115,6 +116,16 @@ public class SpiritSpaceData extends SavedData {
         this.setDirty();
     }
 
+    /** 重力方向（默认向下）。 */
+    public SpaceGravityDirection directionOf(final UUID owner) {
+        return this.directions.getOrDefault(owner, SpaceGravityDirection.DOWN);
+    }
+
+    public void setDirection(final UUID owner, final SpaceGravityDirection direction) {
+        this.directions.put(owner, direction);
+        this.setDirty();
+    }
+
     // ---- 序列化 ----
 
     @Override
@@ -156,6 +167,15 @@ public class SpiritSpaceData extends SavedData {
             gravityList.add(one);
         });
         tag.put("gravities", gravityList);
+
+        final ListTag directionList = new ListTag();
+        this.directions.forEach((owner, direction) -> {
+            final CompoundTag one = new CompoundTag();
+            one.putUUID("owner", owner);
+            one.putString("direction", direction.name());
+            directionList.add(one);
+        });
+        tag.put("directions", directionList);
         return tag;
     }
 
@@ -190,6 +210,13 @@ public class SpiritSpaceData extends SavedData {
         for (int i = 0; i < gravities.size(); i++) {
             final CompoundTag one = gravities.getCompound(i);
             data.gravities.put(one.getUUID("owner"), SpaceGravity.byName(one.getString("gravity")));
+        }
+
+        final ListTag directions = tag.getList("directions", Tag.TAG_COMPOUND);
+        for (int i = 0; i < directions.size(); i++) {
+            final CompoundTag one = directions.getCompound(i);
+            data.directions.put(one.getUUID("owner"),
+                    SpaceGravityDirection.byName(one.getString("direction")));
         }
         return data;
     }

@@ -4,7 +4,9 @@ import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.metal.MetalControlMode;
 import net.ltdiamond.hei.network.packet.MetalModePacket;
+import net.ltdiamond.hei.network.packet.SpaceRuleRequestPacket;
 import net.ltdiamond.hei.space.PortalManager;
+import net.ltdiamond.hei.space.SpiritSpace;
 import net.ltdiamond.hei.network.packet.CastWorkPacket;
 import net.ltdiamond.hei.network.packet.PerceptionPulsePacket;
 import net.minecraft.client.Minecraft;
@@ -95,6 +97,18 @@ public final class ClientInput {
         if (guideDown != guideHeld) {
             guideHeld = guideDown;
             sendMetalMode(MetalControlMode.GUIDE.ordinal(), guideDown);
+        }
+
+        // 空间规则面板：只在灵质空间里可打开
+        while (HeiKeyMappings.SPACE_RULES.consumeClick()) {
+            if (minecraft.level != null && minecraft.level.dimension().equals(SpiritSpace.DIMENSION)) {
+                HeiNetwork.CHANNEL.sendToServer(new SpaceRuleRequestPacket());
+                PortalClient.cancel();
+                minecraft.setScreen(new SpaceRuleScreen());
+            } else {
+                minecraft.player.displayClientMessage(
+                        Component.translatable("space.hei.rule.not_in_space"), true);
+            }
         }
     }
 

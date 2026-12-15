@@ -28,6 +28,11 @@ public enum SpaceGravity {
         return this.lift;
     }
 
+    /** 语言键，例如 {@code space.hei.grav.low}。 */
+    public String key() {
+        return "space.hei.grav." + this.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
     public static SpaceGravity byName(final String name) {
         for (final SpaceGravity gravity : values()) {
             if (gravity.name().equalsIgnoreCase(name)) {

@@ -364,3 +364,54 @@ for name, kind, color in ITEMS:
 
 print("blocks:", len(PLANTS), "items:", len(ITEMS))
 print("textures at", BLOCK_TEX, ITEM_TEX)
+
+# ---- 空境系列方块（灵质空间） ----
+# 纯白、无噪声：文档要求「不参与光照阴影」，观感上就是一片白。
+def draw_void(color):
+    img = Image.new("RGBA", (16, 16), color + (255,))
+    d = ImageDraw.Draw(img)
+    # 极淡的上下渐变，避免完全没有体积感（仍是白）
+    for y in range(16):
+        factor = 1.0 - 0.02 * (y / 15.0)
+        r, g, b = color
+        for x in range(16):
+            img.putpixel((x, y), (int(r * factor), int(g * factor), int(b * factor), 255))
+    return img
+
+
+def draw_void_floor(color):
+    img = Image.new("RGBA", (16, 16), color + (255,))
+    d = ImageDraw.Draw(img)
+    # 极淡的网格线，让人知道自己在往哪走
+    line = (232, 234, 240, 255)
+    d.line([(0, 0), (15, 0)], fill=line)
+    d.line([(0, 0), (0, 15)], fill=line)
+    return img
+
+
+def draw_barrier(color):
+    img = Image.new("RGBA", (16, 16), (255, 255, 255, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 15, 15], fill=(240, 245, 255, 70))
+    d.rectangle([0, 0, 15, 15], outline=(255, 255, 255, 220))
+    d.line([(3, 3), (12, 12)], fill=(255, 255, 255, 140))
+    return img
+
+
+SOLID_BLOCKS = [
+    ("void_block", draw_void, (252, 252, 255), "minecraft:cutout"),
+    ("void_floor", draw_void_floor, (248, 249, 252), "minecraft:cutout"),
+    ("space_barrier", draw_barrier, (255, 255, 255), "minecraft:translucent"),
+]
+
+
+for name, drawer, color, render_type in SOLID_BLOCKS:
+    drawer(color).save(os.path.join(BLOCK_TEX, name + ".png"))
+    write_json(os.path.join(BLOCKSTATES, name + ".json"),
+               {"variants": {"": {"model": "hei:block/" + name}}})
+    write_json(os.path.join(BLOCK_MODELS, name + ".json"),
+               {"parent": "minecraft:block/cube_all",
+                "render_type": render_type,
+                "textures": {"all": "hei:block/" + name}})
+    write_json(os.path.join(ITEM_MODELS, name + ".json"),
+               {"parent": "hei:block/" + name})

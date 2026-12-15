@@ -7,6 +7,9 @@ import net.ltdiamond.hei.network.packet.MetalModePacket;
 import net.ltdiamond.hei.network.packet.PerceptionResultPacket;
 import net.ltdiamond.hei.network.packet.PortalActionPacket;
 import net.ltdiamond.hei.network.packet.SelectWorkPacket;
+import net.ltdiamond.hei.network.packet.SpaceRuleRequestPacket;
+import net.ltdiamond.hei.network.packet.SpaceRuleSetPacket;
+import net.ltdiamond.hei.network.packet.SpaceRuleSyncPacket;
 import net.ltdiamond.hei.network.packet.SyncLingPacket;
 import net.ltdiamond.hei.network.packet.WorkListPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -27,9 +30,9 @@ public final class HeiNetwork {
 
     /**
      * 协议版本：改动包结构时 +1。
-     * v2 起 SyncLing 带灵气浓度；v3 起带空间亲和并新增 PortalActionPacket；v4 起新增 MetalModePacket。
+     * v2 起 SyncLing 带灵气浓度；v3 起带空间亲和并新增 PortalActionPacket；v4 起新增 MetalModePacket；v5 起新增空间规则面板三个包。
      */
-    public static final String PROTOCOL = "4";
+    public static final String PROTOCOL = "5";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(HeiMod.MOD_ID, "main"))
@@ -59,6 +62,12 @@ public final class HeiNetwork {
                 PortalActionPacket::encode, PortalActionPacket::decode, PortalActionPacket::handle);
         CHANNEL.registerMessage(id++, MetalModePacket.class,
                 MetalModePacket::encode, MetalModePacket::decode, MetalModePacket::handle);
+        CHANNEL.registerMessage(id++, SpaceRuleRequestPacket.class,
+                SpaceRuleRequestPacket::encode, SpaceRuleRequestPacket::decode, SpaceRuleRequestPacket::handle);
+        CHANNEL.registerMessage(id++, SpaceRuleSetPacket.class,
+                SpaceRuleSetPacket::encode, SpaceRuleSetPacket::decode, SpaceRuleSetPacket::handle);
+        CHANNEL.registerMessage(id++, SpaceRuleSyncPacket.class,
+                SpaceRuleSyncPacket::encode, SpaceRuleSyncPacket::decode, SpaceRuleSyncPacket::handle);
         HeiMod.LOGGER.debug("[hei] 网络通道已注册（协议 {}，{} 个包）", PROTOCOL, id);
     }
 }

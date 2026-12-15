@@ -26,25 +26,20 @@
   "space.hei.visited": "进入 %s 的灵质空间",
   "space.hei.no_masterless": "附近没有无主空间",
   "space.hei.claimed": "认主成功，空间半径提升到 %d",
-
   "hud.hei.no_work": "先用 /hei select <id> 选择一项做功",
-
   "school.hei.yuling": "御灵系",
   "school.hei.suoyu": "锁御系",
   "school.hei.zaowu": "造物系",
   "school.hei.shengling": "生灵系",
   "school.hei.xinling": "心灵系",
   "school.hei.kongjian": "空间系",
-
   "element.hei.metal": "金",
   "element.hei.wood": "木",
   "element.hei.water": "水",
   "element.hei.fire": "火",
   "element.hei.earth": "土",
-
   "race.hei.spirit": "妖精",
   "race.hei.human": "人类",
-
   "work.hei.lift": "托物",
   "work.hei.cut": "切割",
   "work.hei.push": "推物",
@@ -52,7 +47,6 @@
   "work.hei.teleport": "传送",
   "work.hei.devour": "吞噬",
   "work.hei.domain": "领域",
-
   "metal.hei.launch": "发射",
   "metal.hei.recall": "召回",
   "metal.hei.guide": "自由引导",
@@ -72,7 +66,6 @@
   "metal.hei.morph_sword": "形态：剑（伤害高、速度慢）",
   "metal.hei.morph_dart": "形态：镖（速度快、伤害低）",
   "metal.hei.morph_disk": "形态：盘（环绕大、伤害中）",
-
   "work.hei.fail.target": "没有可作用的目标",
   "work.hei.fail.immovable": "此物不可撼动",
   "work.hei.fail.heavy": "太重了，托不起来",
@@ -85,7 +78,6 @@
   "work.hei.fail.condition": "条件不满足",
   "work.hei.fail.nodata": "没有灵数据",
   "work.hei.fail.unregistered": "做功未注册",
-
   "work.hei.devour.done": "吞入 %s 格",
   "block.hei.kaikou_mushroom": "开口菇",
   "block.hei.yunceng_mushroom": "云层菇",
@@ -127,7 +119,6 @@
   "item.hei.yunceng_hoe": "云层锄",
   "item.hei.yunceng_shovel": "云层铲",
   "item.hei.pollen_bomb.desc": "掷出后炸开一团花粉，能呛得活物站不稳",
-
   "portal.hei.disabled": "传送门功能已关闭",
   "portal.hei.no_space": "需要空间系才能打开传送门",
   "portal.hei.exists": "已有传送门，按 K 关闭",
@@ -138,5 +129,33 @@
   "portal.hei.pair_placed": "传送门已连通",
   "portal.hei.wall_placed": "单门已放下，出口在方块后方",
   "portal.hei.closed": "传送门已关闭",
-  "portal.hei.none": "没有可关闭的传送门"
+  "portal.hei.none": "没有可关闭的传送门",
+  "block.hei.void_block": "空境",
+  "block.hei.void_floor": "空境平面",
+  "block.hei.space_barrier": "空间壁垒",
+  "key.hei.space_rules": "空间规则面板(P)",
+  "screen.hei.space_rules": "灵质空间规则",
+  "screen.hei.space_rules.info": "空间半径 %s ｜ 强度 %s ｜ 方向 %s",
+  "screen.hei.space_rules.readonly": "只读：只有空间主人在自己的空间里能改",
+  "screen.hei.space_rules.strength": "重力强度",
+  "screen.hei.space_rules.direction": "重力方向",
+  "screen.hei.space_rules.locked": "解锁：方向≥%s ｜ 强度≥%s ｜ 零重力≥%s（空间半径）",
+  "screen.hei.wheel_hint": "点击扇区选中 · Esc 取消",
+  "screen.hei.no_works": "没有可选的做功",
+  "space.hei.grav.normal": "正常",
+  "space.hei.grav.low": "低重力",
+  "space.hei.grav.high": "高重力",
+  "space.hei.grav.zero": "零重力",
+  "space.hei.dir.down": "向下",
+  "space.hei.dir.up": "向上",
+  "space.hei.dir.north": "向北",
+  "space.hei.dir.south": "向南",
+  "space.hei.dir.west": "向西",
+  "space.hei.dir.east": "向东",
+  "space.hei.rule.not_in_space": "只能在灵质空间里打开规则面板",
+  "space.hei.rule.not_owner": "只有空间主人才能修改规则",
+  "space.hei.rule.applied": "规则已更新",
+  "space.hei.rule.locked_direction": "空间半径需 ≥ %s 才能改方向",
+  "space.hei.rule.locked_strength": "空间半径需 ≥ %s 才能改强度",
+  "space.hei.rule.locked_zero": "空间半径需 ≥ %s 才能开启零重力"
 }

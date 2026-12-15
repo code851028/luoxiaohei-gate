@@ -37,7 +37,27 @@ public final class ModBlocks {
     /** 爆菊：触碰爆花粉。 */
     public static final RegistryObject<Block> BAOJU = plant("baoju");
 
+    // ---- 灵质空间（issue: 空境方块与规则面板） ----
+    /** 空境：纯白、不参与光照阴影，用来围出白色空间。 */
+    public static final RegistryObject<Block> VOID_BLOCK = BLOCKS.register("void_block",
+            () -> new Block(voidProperties()));
+    /** 空境平面：空间的地面。 */
+    public static final RegistryObject<Block> VOID_FLOOR = BLOCKS.register("void_floor",
+            () -> new Block(voidProperties()));
+    /** 空间壁垒：不可破坏的空间边界。 */
+    public static final RegistryObject<Block> SPACE_BARRIER = BLOCKS.register("space_barrier",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.BARRIER)
+                    .noOcclusion()
+                    .lightLevel(state -> 15)));
+
     private ModBlocks() {
+    }
+
+    /** 空境系列：白色、全亮、不遮挡（不参与阴影计算）。 */
+    private static BlockBehaviour.Properties voidProperties() {
+        return BlockBehaviour.Properties.copy(Blocks.WHITE_CONCRETE)
+                .noOcclusion()
+                .lightLevel(state -> 15);
     }
 
     private static RegistryObject<Block> plant(final String name) {

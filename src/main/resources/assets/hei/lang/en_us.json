@@ -26,25 +26,20 @@
   "space.hei.visited": "Entered the spirit space of %s",
   "space.hei.no_masterless": "No masterless space nearby",
   "space.hei.claimed": "Claimed. Space radius is now %d",
-
   "hud.hei.no_work": "Select a work first: /hei select <id>",
-
   "school.hei.yuling": "Spirit-Mastery",
   "school.hei.suoyu": "Artifact-Binding",
   "school.hei.zaowu": "Creation",
   "school.hei.shengling": "Life",
   "school.hei.xinling": "Mind",
   "school.hei.kongjian": "Space",
-
   "element.hei.metal": "Metal",
   "element.hei.wood": "Wood",
   "element.hei.water": "Water",
   "element.hei.fire": "Fire",
   "element.hei.earth": "Earth",
-
   "race.hei.spirit": "Spirit",
   "race.hei.human": "Human",
-
   "work.hei.lift": "Lift",
   "work.hei.cut": "Cut",
   "work.hei.push": "Push",
@@ -52,7 +47,6 @@
   "work.hei.teleport": "Teleport",
   "work.hei.devour": "Devour",
   "work.hei.domain": "Domain",
-
   "metal.hei.launch": "Launch",
   "metal.hei.recall": "Recall",
   "metal.hei.guide": "Guided Flight",
@@ -72,7 +66,6 @@
   "metal.hei.morph_sword": "Morph: Sword (high damage, slow)",
   "metal.hei.morph_dart": "Morph: Dart (fast, low damage)",
   "metal.hei.morph_disk": "Morph: Disk (wide orbit, medium damage)",
-
   "work.hei.fail.target": "No valid target",
   "work.hei.fail.immovable": "This cannot be moved",
   "work.hei.fail.heavy": "Too heavy to lift",
@@ -85,7 +78,6 @@
   "work.hei.fail.condition": "Condition not met",
   "work.hei.fail.nodata": "No ling data",
   "work.hei.fail.unregistered": "Work not registered",
-
   "work.hei.devour.done": "Devoured %s blocks",
   "block.hei.kaikou_mushroom": "Opening Mushroom",
   "block.hei.yunceng_mushroom": "Cloud Layer Mushroom",
@@ -127,7 +119,6 @@
   "item.hei.yunceng_hoe": "Yunceng Hoe",
   "item.hei.yunceng_shovel": "Yunceng Shovel",
   "item.hei.pollen_bomb.desc": "Bursts into a cloud of pollen that leaves living things reeling",
-
   "portal.hei.disabled": "Portals are disabled",
   "portal.hei.no_space": "You need Space affinity to open a portal",
   "portal.hei.exists": "You already have portals - press K to close them",
@@ -138,5 +129,33 @@
   "portal.hei.pair_placed": "Portals linked",
   "portal.hei.wall_placed": "Solo portal placed, exit behind the block",
   "portal.hei.closed": "Portals closed",
-  "portal.hei.none": "No portal to close"
+  "portal.hei.none": "No portal to close",
+  "block.hei.void_block": "Void Block",
+  "block.hei.void_floor": "Void Floor",
+  "block.hei.space_barrier": "Space Barrier",
+  "key.hei.space_rules": "Space rule panel (P)",
+  "screen.hei.space_rules": "Spirit Space Rules",
+  "screen.hei.space_rules.info": "Radius %s | Strength %s | Direction %s",
+  "screen.hei.space_rules.readonly": "Read-only: only the owner can edit their own space",
+  "screen.hei.space_rules.strength": "Gravity strength",
+  "screen.hei.space_rules.direction": "Gravity direction",
+  "screen.hei.space_rules.locked": "Unlock: direction>=%s | strength>=%s | zero-g>=%s (space radius)",
+  "screen.hei.wheel_hint": "Click a sector to select - Esc to cancel",
+  "screen.hei.no_works": "No work available",
+  "space.hei.grav.normal": "Normal",
+  "space.hei.grav.low": "Low",
+  "space.hei.grav.high": "High",
+  "space.hei.grav.zero": "Zero",
+  "space.hei.dir.down": "Down",
+  "space.hei.dir.up": "Up",
+  "space.hei.dir.north": "North",
+  "space.hei.dir.south": "South",
+  "space.hei.dir.west": "West",
+  "space.hei.dir.east": "East",
+  "space.hei.rule.not_in_space": "The rule panel can only be opened inside a spirit space",
+  "space.hei.rule.not_owner": "Only the space owner can change the rules",
+  "space.hei.rule.applied": "Rules updated",
+  "space.hei.rule.locked_direction": "Space radius must be >= %s to change direction",
+  "space.hei.rule.locked_strength": "Space radius must be >= %s to change strength",
+  "space.hei.rule.locked_zero": "Space radius must be >= %s to enable zero gravity"
 }
