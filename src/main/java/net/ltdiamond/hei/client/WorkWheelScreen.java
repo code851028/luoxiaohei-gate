@@ -7,6 +7,10 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.ltdiamond.hei.network.HeiNetwork;
 import net.ltdiamond.hei.network.packet.SelectWorkPacket;
+import net.ltdiamond.hei.work.Element;
+import net.ltdiamond.hei.work.LingWork;
+import net.ltdiamond.hei.work.LingWorkRegistry;
+import net.ltdiamond.hei.work.School;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -36,6 +40,9 @@ public class WorkWheelScreen extends Screen {
     private static final int COLOR_BASE = 0xCC20242E;
     private static final int COLOR_HOVER = 0xE05A7FD0;
     private static final int COLOR_SELECTED = 0xE0D8B45A;
+    private static final int COLOR_LOCKED = 0x66191A1E;
+    private static final int COLOR_HOVER_LOCKED = 0x883A3C42;
+    private static final int COLOR_LOCKED_TEXT = 0xFF666A72;
     private static final int COLOR_TEXT = 0xFFE8E8F0;
     private static final int COLOR_DIM = 0xFF9AA0B0;
 
@@ -67,9 +74,10 @@ public class WorkWheelScreen extends Screen {
         for (int index = 0; index < count; index++) {
             final double start = -Math.PI / 2.0D + index * step;
             final double end = start + step;
-            int color = COLOR_BASE;
+            final boolean locked = !available(works.get(index));
+            int color = locked ? COLOR_LOCKED : COLOR_BASE;
             if (index == this.hovered) {
-                color = COLOR_HOVER;
+                color = locked ? COLOR_HOVER_LOCKED : COLOR_HOVER;
             } else if (isSelected(works.get(index))) {
                 color = COLOR_SELECTED;
             }
@@ -85,7 +93,7 @@ public class WorkWheelScreen extends Screen {
             graphics.drawString(this.font, label,
                     Math.round(lx - textWidth / 2.0F),
                     Math.round(ly - 4.0F),
-                    index == this.hovered ? 0xFFFFFFFF : COLOR_TEXT,
+                    locked ? COLOR_LOCKED_TEXT : (index == this.hovered ? 0xFFFFFFFF : COLOR_TEXT),
                     false);
         }
 
@@ -93,7 +101,10 @@ public class WorkWheelScreen extends Screen {
         graphics.fill((int) cx - 34, (int) cy - 14, (int) cx + 34, (int) cy + 14, 0xCC14161A);
         final Component centerText;
         if (this.hovered >= 0) {
-            centerText = Component.translatable("work.hei." + works.get(this.hovered).getPath());
+            final Component name = Component.translatable("work.hei." + works.get(this.hovered).getPath());
+            centerText = available(works.get(this.hovered))
+                    ? name
+                    : name.copy().append(Component.translatable("screen.hei.locked"));
         } else if (!ClientLingCache.selectedWork().isEmpty()) {
             final ResourceLocation selected = ResourceLocation.tryParse(ClientLingCache.selectedWork());
             centerText = selected == null
@@ -118,6 +129,9 @@ public class WorkWheelScreen extends Screen {
         // 重新算一次，避免鼠标瞬移后点旧扇区
         final List<ResourceLocation> works = ClientWorkList.works();
         if (this.hovered >= 0 && this.hovered < works.size()) {
+            if (!available(works.get(this.hovered))) {
+                return true;
+            }
             HeiNetwork.CHANNEL.sendToServer(new SelectWorkPacket(works.get(this.hovered)));
             this.onClose();
             return true;
@@ -132,6 +146,26 @@ public class WorkWheelScreen extends Screen {
 
     private boolean isSelected(final ResourceLocation id) {
         return id.toString().equals(ClientLingCache.selectedWork());
+    }
+
+    /** 玩家是否具备施放这项做功的天赋：御灵分支看主属性，空间系看空间亲和。 */
+    private static boolean available(final ResourceLocation id) {
+        final LingWork work = LingWorkRegistry.byId(id).orElse(null);
+        if (work == null) {
+            return false;
+        }
+        if (work.school() == School.KONGJIAN) {
+            return ClientLingCache.spaceAffinity();
+        }
+        if (work.school() == School.YULING) {
+            final Element element = work.element();
+            if (element == null) {
+                return true;
+            }
+            return element.id().toString().equals(ClientLingCache.element());
+        }
+        // 其它系的天赋数据尚未同步到客户端：先统一视为未解锁（标灰）
+        return false;
     }
 
     /** 鼠标在哪个扇区；不在环上返回 -1。 */

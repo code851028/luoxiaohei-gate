@@ -5,6 +5,8 @@ import net.ltdiamond.hei.effect.WorkVisuals;
 import net.ltdiamond.hei.ling.AuraHelper;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
+import net.ltdiamond.hei.ling.SpaceLing;
+import net.ltdiamond.hei.ling.YulingLing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -51,6 +53,17 @@ public final class LingWorkExecutor {
         final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
         if (ling == null) {
             return LingWorkResult.fail(Component.translatable("work.hei.fail.nodata"));
+        }
+
+        // 天赋检查：空间系能力需要空间亲和；御灵分支需要对应主属性
+        if (work.school() == School.KONGJIAN
+                && !(ling instanceof SpaceLing space && space.hasSpaceAffinity())) {
+            return LingWorkResult.fail(Component.translatable("work.hei.fail.space_affinity"));
+        }
+        if (work.school() == School.YULING && work.element() != null) {
+            if (!(ling instanceof YulingLing yuling) || yuling.getElement() != work.element()) {
+                return LingWorkResult.fail(Component.translatable("work.hei.fail.affinity"));
+            }
         }
 
         if (WorkCooldowns.isCooling(player, id)) {

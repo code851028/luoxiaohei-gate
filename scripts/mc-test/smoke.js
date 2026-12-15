@@ -165,6 +165,13 @@ async function run() {
   sendHei(PACKET.CAST_WORK, stringBuf('hei:lift'));
   await check(cast, 'CastWorkPacket 失败有反馈');
 
+  // 主属性不符时不能施放对应分支的做功（cut 是金系，先把主属性改成木）
+  p = expect('work.hei.fail.affinity');
+  await cmd('/hei element wood');
+  sendHei(PACKET.CAST_WORK, stringBuf('hei:cut'));
+  await check(p, '主属性不符时拒绝施放（cut/金）');
+  await cmd('/hei element metal');
+
   // ---- 3. 进入空间 ----
   log('-- 灵质空间');
   p = expect('space.hei.entered');

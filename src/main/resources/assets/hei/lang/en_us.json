@@ -159,5 +159,8 @@
   "space.hei.rule.locked_strength": "Space radius must be >= %s to change strength",
   "space.hei.rule.locked_zero": "Space radius must be >= %s to enable zero gravity",
   "space.hei.awakened": "You have awakened Space affinity: spirit spaces and portals are open to you",
-  "key.hei.space_toggle": "Enter / leave spirit space (O)"
+  "key.hei.space_toggle": "Enter / leave spirit space (O)",
+  "work.hei.fail.affinity": "Your Yuling element does not match this work",
+  "work.hei.fail.space_affinity": "Space affinity is required for this work",
+  "screen.hei.locked": " (locked)"
 }
