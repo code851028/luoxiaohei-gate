@@ -217,7 +217,7 @@ public final class HeiCommands {
                                 .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
-                                            final java.util.List<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
+                                            final java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
                                             if (targets.size() != 1) {
                                                 ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
                                                 return 0;
@@ -232,7 +232,7 @@ public final class HeiCommands {
                                 .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
-                                            final java.util.List<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
+                                            final java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
                                             if (targets.size() != 1) {
                                                 ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
                                                 return 0;
@@ -247,7 +247,7 @@ public final class HeiCommands {
                                 .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
                                         .executes(ctx -> {
                                             final ServerPlayer visitor = ctx.getSource().getPlayerOrException();
-                                            final java.util.List<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
+                                            final java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
                                             if (targets.size() != 1) {
                                                 ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
                                                 return 0;
