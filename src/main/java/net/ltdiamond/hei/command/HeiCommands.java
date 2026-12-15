@@ -276,7 +276,7 @@ public final class HeiCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal(builder.toString()), false);
                     return 1;
                 })
-                        .then(Commands.argument("work", StringArgumentType.greedyString())
+                        .then(Commands.argument("work", StringArgumentType.word())
                                 .requires(source -> source.hasPermission(2))
                                 .then(Commands.argument("value", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.0F, 100.0F))
                                         .executes(ctx -> {
