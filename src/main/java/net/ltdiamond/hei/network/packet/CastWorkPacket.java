@@ -2,6 +2,7 @@ package net.ltdiamond.hei.network.packet;
 
 import net.ltdiamond.hei.work.LingWork;
 import net.ltdiamond.hei.work.LingWorkExecutor;
+import net.ltdiamond.hei.work.LingWorkResult;
 import net.ltdiamond.hei.work.LingWorkRegistry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +38,10 @@ public record CastWorkPacket(ResourceLocation workId) {
             if (work == null) {
                 return;
             }
-            LingWorkExecutor.execute(work, player);
+            final LingWorkResult result = LingWorkExecutor.execute(work, player);
+            if (!result.success() && result.message() != null) {
+                player.displayClientMessage(result.message(), true);
+            }
         });
         context.setPacketHandled(true);
     }

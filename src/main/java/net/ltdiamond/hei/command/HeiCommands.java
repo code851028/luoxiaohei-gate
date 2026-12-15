@@ -82,7 +82,7 @@ public final class HeiCommands {
                     return 1;
                 }))
                 .then(Commands.literal("work")
-                        .then(Commands.argument("id", StringArgumentType.word())
+                        .then(Commands.argument("id", StringArgumentType.greedyString())
                                 .executes(ctx -> {
                                     final String raw = StringArgumentType.getString(ctx, "id");
                                     final ResourceLocation id = raw.contains(":")
@@ -122,7 +122,7 @@ public final class HeiCommands {
                                     return 1;
                                 })))
                 .then(Commands.literal("select")
-                        .then(Commands.argument("id", StringArgumentType.word())
+                        .then(Commands.argument("id", StringArgumentType.greedyString())
                                 .executes(ctx -> {
                                     final ILing ling = lingOf(ctx.getSource());
                                     if (ling == null) {
@@ -175,6 +175,19 @@ public final class HeiCommands {
                                             final ServerPlayer visitor = ctx.getSource().getPlayerOrException();
                                             final ServerPlayer owner = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
                                             net.ltdiamond.hei.space.SpaceManager.visit(visitor, owner);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("direction")
+                                .then(Commands.argument("mode", StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            final ServerPlayer owner = ctx.getSource().getPlayerOrException();
+                                            final String mode = StringArgumentType.getString(ctx, "mode");
+                                            final net.ltdiamond.hei.space.SpaceGravityDirection direction =
+                                                    net.ltdiamond.hei.space.SpaceGravityDirection.byName(mode);
+                                            net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
+                                                    .setDirection(owner.getUUID(), direction);
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("[hei] 重力方向：" + direction.name()), false);
                                             return 1;
                                         })))
                         .then(Commands.literal("gravity")
@@ -262,7 +275,48 @@ public final class HeiCommands {
                     builder.append(String.format(" perception=%.1f", ling.getMastery(Perception.MASTERY_KEY)));
                     ctx.getSource().sendSuccess(() -> Component.literal(builder.toString()), false);
                     return 1;
-                })));
+                })
+                        .then(Commands.argument("work", StringArgumentType.greedyString())
+                                .requires(source -> source.hasPermission(2))
+                                .then(Commands.argument("value", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.0F, 100.0F))
+                                        .executes(ctx -> {
+                                            final ILing ling = lingOf(ctx.getSource());
+                                            if (ling == null) {
+                                                return 0;
+                                            }
+                                            final String raw = StringArgumentType.getString(ctx, "work");
+                                            final ResourceLocation key = raw.contains(":")
+                                                    ? ResourceLocation.tryParse(raw)
+                                                    : ResourceLocation.tryParse(HeiMod.MOD_ID + ":" + raw);
+                                            if (key == null) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 非法 id：" + raw));
+                                                return 0;
+                                            }
+                                            final float value = com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "value");
+                                            ling.addMastery(key, value - ling.getMastery(key));
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("[hei] 熟练度 " + key + " = " + value), false);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("radius")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("value", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 128))
+                                .executes(ctx -> {
+                                    final ILing ling = lingOf(ctx.getSource());
+                                    if (ling == null) {
+                                        return 0;
+                                    }
+                                    final int value = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "value");
+                                    ling.setRadius(value);
+                                    if (ling.getRadiusCap() < value) {
+                                        ling.setRadiusCap(value);
+                                    }
+                                    final ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    net.ltdiamond.hei.ling.LingEvents.syncTo(player);
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.literal("[hei] 空间半径设为 " + ling.getRadius()), false);
+                                    return 1;
+                                }))));
     }
 
     private static ILing lingOf(final CommandSourceStack source) {

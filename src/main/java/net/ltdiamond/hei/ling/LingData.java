@@ -1,5 +1,7 @@
 package net.ltdiamond.hei.ling;
 
+import net.ltdiamond.hei.HeiConfig;
+import net.ltdiamond.hei.config.HeiTuning;
 import net.ltdiamond.hei.work.Element;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -28,8 +30,9 @@ public class LingData implements YulingLing, SpaceLing, INBTSerializable<Compoun
     private boolean spaceAffinity = false;
     private String selectedWork = "";
     private float ling;
-    private int radius = DEFAULT_RADIUS;
-    private int radiusCap = DEFAULT_RADIUS_CAP;
+    private int radius = HeiTuning.i(HeiConfig.COMMON.radiusDefault, DEFAULT_RADIUS);
+    private int radiusCap = Math.max(this.radius,
+            HeiTuning.i(HeiConfig.COMMON.radiusCapDefault, DEFAULT_RADIUS_CAP));
     private final Map<ResourceLocation, Float> masteries = new HashMap<>();
 
     public LingData() {
