@@ -269,11 +269,11 @@ public class PortalEntity extends Entity {
             if (partner == null) {
                 return null;
             }
-            return new Destination(partner.position().add(partner.normal.scale(0.7D)), partner.normal.scale(0.35D));
+            return exitFrom(partner);
         }
         if (this.role == ROLE_END) {
             if (this.bidirectional && partner != null) {
-                return new Destination(partner.position().add(partner.normal.scale(0.7D)), partner.normal.scale(0.35D));
+                return exitFrom(partner);
             }
             if (this.exitPos != null) {
                 return new Destination(this.exitPos, this.normal.scale(0.2D));
@@ -282,6 +282,17 @@ public class PortalEntity extends Entity {
         }
         // ROLE_SINGLE
         return this.exitPos == null ? null : new Destination(this.exitPos, this.normal.scale(-0.2D));
+    }
+
+    /**
+     * 从一扇门「出来」的落点。
+     *
+     * <p>沿门的法向让出门面，让落点落在接触判定之外（法向 1.0 容差之外），
+     * 否则刚出来的实体仍贴着出口门，双向门会把它立刻吸回去，来回「乒乓」。</p>
+     */
+    private static Destination exitFrom(final PortalEntity partner) {
+        final double offset = partner.radius + 0.9D;
+        return new Destination(partner.position().add(partner.normal.scale(offset)), partner.normal.scale(0.35D));
     }
 
     /**
