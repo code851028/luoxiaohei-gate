@@ -253,45 +253,36 @@ public final class HeiCommands {
                             return 1;
                         }))
                         .then(Commands.literal("invite")
-                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
+                                .then(Commands.argument("target", StringArgumentType.word())
+                                        .suggests(PLAYER_TARGET_SUGGESTIONS)
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
-                                            final java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
-                                            if (targets.size() != 1) {
-                                                ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
-                                                return 0;
-                                            }
-                                            final ServerPlayer target = targets.iterator().next();
+                                            final ServerPlayer target = targetPlayer(
+                                                    ctx.getSource(), StringArgumentType.getString(ctx, "target"));
                                             net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
                                                     .addVisitor(owner.getUUID(), target.getUUID());
                                             ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已邀请 " + target.getGameProfile().getName()), false);
                                             return 1;
                                         })))
                         .then(Commands.literal("revoke")
-                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
+                                .then(Commands.argument("target", StringArgumentType.word())
+                                        .suggests(PLAYER_TARGET_SUGGESTIONS)
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
-                                            final java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
-                                            if (targets.size() != 1) {
-                                                ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
-                                                return 0;
-                                            }
-                                            final ServerPlayer target = targets.iterator().next();
+                                            final ServerPlayer target = targetPlayer(
+                                                    ctx.getSource(), StringArgumentType.getString(ctx, "target"));
                                             net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
                                                     .removeVisitor(owner.getUUID(), target.getUUID());
                                             ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已移除 " + target.getGameProfile().getName()), false);
                                             return 1;
                                         })))
                         .then(Commands.literal("visit")
-                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
+                                .then(Commands.argument("target", StringArgumentType.word())
+                                        .suggests(PLAYER_TARGET_SUGGESTIONS)
                                         .executes(ctx -> {
                                             final ServerPlayer visitor = ctx.getSource().getPlayerOrException();
-                                            final java.util.Collection<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
-                                            if (targets.size() != 1) {
-                                                ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
-                                                return 0;
-                                            }
-                                            final ServerPlayer owner = targets.iterator().next();
+                                            final ServerPlayer owner = targetPlayer(
+                                                    ctx.getSource(), StringArgumentType.getString(ctx, "target"));
                                             net.ltdiamond.hei.space.SpaceManager.visit(visitor, owner);
                                             return 1;
                                         })))
@@ -435,6 +426,35 @@ public final class HeiCommands {
                                             () -> Component.literal("[hei] 空间半径设为 " + ling.getRadius()), false);
                                     return 1;
                                 }))));
+    }
+
+    /** 邀请/撤销/访问的目标补全：@s 与在线玩家名。 */
+    private static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> PLAYER_TARGET_SUGGESTIONS =
+            (ctx, builder) -> {
+                builder.suggest("@s");
+                for (final ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+                    builder.suggest(player.getGameProfile().getName());
+                }
+                return builder.buildFuture();
+            };
+
+    /**
+     * 解析目标玩家：支持 @s/@p 与在线玩家名（不区分大小写）。
+     *
+     * <p>目标参数不用 {@code EntityArgument}：原版在玩家没有 OP 时会在解析阶段拒绝任何
+     * 实体选择器（报 "Selector not allowed"），而访问/邀请需要普通玩家也能用 {@code @s}。</p>
+     */
+    private static ServerPlayer targetPlayer(final CommandSourceStack source, final String raw)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if (raw.equalsIgnoreCase("@s") || raw.equalsIgnoreCase("@p")) {
+            return source.getPlayerOrException();
+        }
+        final ServerPlayer online = source.getServer().getPlayerList().getPlayerByName(raw);
+        if (online == null) {
+            throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(
+                    Component.literal("[hei] 找不到在线玩家：" + raw)).create();
+        }
+        return online;
     }
 
     /** 半径上限对应的天赋档（参照 docs/02 8.2：16/20/26/34/48）。 */
