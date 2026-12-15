@@ -9,6 +9,8 @@ import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.ling.Perception;
 import net.ltdiamond.hei.ling.Race;
+import net.ltdiamond.hei.ling.SpaceLing;
+import net.ltdiamond.hei.ling.YulingLing;
 import net.ltdiamond.hei.metal.MetalControl;
 import net.ltdiamond.hei.metal.MetalControlMode;
 import net.ltdiamond.hei.work.Element;
@@ -55,12 +57,74 @@ public final class HeiCommands {
                     if (ling == null) {
                         return 0;
                     }
-                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(
+                    final StringBuilder b = new StringBuilder(String.format(
                             "[hei] 灵力 %.1f / %.1f ｜ 空间半径 %d（上限 %d）",
-                            ling.getLing(), ling.getMaxLing(), ling.getRadius(), ling.getRadiusCap()
-                    )), false);
+                            ling.getLing(), ling.getMaxLing(), ling.getRadius(), ling.getRadiusCap()));
+                    b.append(" ｜ 种族 ").append(ling.getRace().name());
+                    if (ling instanceof YulingLing yuling && yuling.getElement() != null) {
+                        b.append(" ｜ 主属性 ").append(yuling.getElement().name());
+                    }
+                    b.append(" ｜ 空间亲和 ").append(
+                            ling instanceof SpaceLing space && space.hasSpaceAffinity() ? "是" : "否");
+                    ctx.getSource().sendSuccess(() -> Component.literal(b.toString()), false);
                     return 1;
                 }))
+                .then(Commands.literal("talent")
+                        .executes(ctx -> {
+                            final ILing ling = lingOf(ctx.getSource());
+                            if (ling == null) {
+                                return 0;
+                            }
+                            final StringBuilder b = new StringBuilder("[hei] 天赋");
+                            b.append(String.format(" ｜ 空间半径 %d / 上限 %d（%s档）",
+                                    ling.getRadius(), ling.getRadiusCap(), talentTier(ling.getRadiusCap())));
+                            b.append(" ｜ 种族 ").append(ling.getRace().name());
+                            if (ling instanceof YulingLing yuling && yuling.getElement() != null) {
+                                b.append(" ｜ 主属性 ").append(yuling.getElement().name());
+                            }
+                            b.append(" ｜ 空间亲和 ").append(
+                                    ling instanceof SpaceLing space && space.hasSpaceAffinity() ? "是" : "否");
+                            ctx.getSource().sendSuccess(() -> Component.literal(b.toString()), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("cap")
+                                .requires(source -> source.hasPermission(2))
+                                .then(Commands.argument("value", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 128))
+                                        .executes(ctx -> {
+                                            final ILing ling = lingOf(ctx.getSource());
+                                            if (ling == null) {
+                                                return 0;
+                                            }
+                                            final int value = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "value");
+                                            ling.setRadiusCap(value);
+                                            if (ctx.getSource().getEntity() instanceof ServerPlayer player) {
+                                                net.ltdiamond.hei.ling.LingEvents.syncTo(player);
+                                            }
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("[hei] 空间半径上限设为 " + ling.getRadiusCap()), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("affinity")
+                                .requires(source -> source.hasPermission(2))
+                                .then(Commands.argument("value", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(ctx -> {
+                                            final ILing ling = lingOf(ctx.getSource());
+                                            if (ling == null) {
+                                                return 0;
+                                            }
+                                            if (!(ling instanceof SpaceLing space)) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 该灵没有空间亲和字段"));
+                                                return 0;
+                                            }
+                                            final boolean value = com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "value");
+                                            space.setSpaceAffinity(value);
+                                            if (ctx.getSource().getEntity() instanceof ServerPlayer player) {
+                                                net.ltdiamond.hei.ling.LingEvents.syncTo(player);
+                                            }
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("[hei] 空间亲和设为 " + (value ? "是" : "否")), false);
+                                            return 1;
+                                        }))))
                 .then(Commands.literal("perception").executes(ctx -> {
                     final ILing ling = lingOf(ctx.getSource());
                     if (ling == null) {
@@ -317,6 +381,23 @@ public final class HeiCommands {
                                             () -> Component.literal("[hei] 空间半径设为 " + ling.getRadius()), false);
                                     return 1;
                                 }))));
+    }
+
+    /** 半径上限对应的天赋档（参照 docs/02 8.2：16/20/26/34/48）。 */
+    private static String talentTier(final int cap) {
+        if (cap >= 48) {
+            return "天才";
+        }
+        if (cap >= 34) {
+            return "优";
+        }
+        if (cap >= 26) {
+            return "良";
+        }
+        if (cap >= 20) {
+            return "常";
+        }
+        return "劣";
     }
 
     private static ILing lingOf(final CommandSourceStack source) {
