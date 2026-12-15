@@ -30,6 +30,7 @@ public class LingData implements YulingLing, SpaceLing, INBTSerializable<Compoun
     private boolean spaceAffinity = false;
     private String selectedWork = "";
     private float ling;
+    private float maxLingOverride;
     private int radius = HeiTuning.i(HeiConfig.COMMON.radiusDefault, DEFAULT_RADIUS);
     private int radiusCap = Math.max(this.radius,
             HeiTuning.i(HeiConfig.COMMON.radiusCapDefault, DEFAULT_RADIUS_CAP));
@@ -47,6 +48,16 @@ public class LingData implements YulingLing, SpaceLing, INBTSerializable<Compoun
     @Override
     public void setLing(final float value) {
         this.ling = Math.max(0.0F, Math.min(value, getMaxLing()));
+    }
+
+    @Override
+    public float getMaxLingOverride() {
+        return this.maxLingOverride;
+    }
+
+    @Override
+    public void setMaxLingOverride(final float value) {
+        this.maxLingOverride = Math.max(0.0F, value);
     }
 
     @Override
@@ -129,6 +140,7 @@ public class LingData implements YulingLing, SpaceLing, INBTSerializable<Compoun
         tag.putBoolean("spaceAffinity", this.spaceAffinity);
         tag.putString("selectedWork", this.selectedWork);
         tag.putFloat("ling", this.ling);
+        tag.putFloat("maxLingOverride", this.maxLingOverride);
         tag.putInt("radius", this.radius);
         tag.putInt("radiusCap", this.radiusCap);
 
@@ -161,6 +173,9 @@ public class LingData implements YulingLing, SpaceLing, INBTSerializable<Compoun
         }
         if (tag.contains("ling")) {
             this.ling = tag.getFloat("ling");
+        }
+        if (tag.contains("maxLingOverride")) {
+            this.maxLingOverride = Math.max(0.0F, tag.getFloat("maxLingOverride"));
         }
         if (tag.contains("radius")) {
             this.radius = tag.getInt("radius");

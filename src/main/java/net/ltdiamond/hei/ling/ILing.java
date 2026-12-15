@@ -19,12 +19,23 @@ public interface ILing {
     void setLing(float value);
 
     /**
-     * 灵力上限 = 60 + 6 × 空间半径。
+     * 灵力上限 = 60 + 6 × 空间半径（管理员可用 {@link #setMaxLingOverride} 覆盖）。
      */
     default float getMaxLing() {
+        final float override = getMaxLingOverride();
+        if (override > 0.0F) {
+            return override;
+        }
         return HeiTuning.f(HeiConfig.COMMON.maxLingBase, 60.0F)
                 + HeiTuning.f(HeiConfig.COMMON.maxLingPerRadius, 6.0F) * getRadius();
     }
+
+    /** 管理员覆盖的灵力上限；<= 0 表示按公式计算。 */
+    default float getMaxLingOverride() {
+        return 0.0F;
+    }
+
+    void setMaxLingOverride(float value);
 
     Race getRace();
 

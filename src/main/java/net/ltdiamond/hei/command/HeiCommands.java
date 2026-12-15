@@ -52,7 +52,8 @@ public final class HeiCommands {
         final CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(Commands.literal("hei")
-                .then(Commands.literal("ling").executes(ctx -> {
+                .then(Commands.literal("ling")
+                        .executes(ctx -> {
                     final ILing ling = lingOf(ctx.getSource());
                     if (ling == null) {
                         return 0;
@@ -68,7 +69,45 @@ public final class HeiCommands {
                             ling instanceof SpaceLing space && space.hasSpaceAffinity() ? "是" : "否");
                     ctx.getSource().sendSuccess(() -> Component.literal(b.toString()), false);
                     return 1;
-                }))
+                        })
+                        .then(Commands.argument("value", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.0F, 100000.0F))
+                                .requires(source -> source.hasPermission(2))
+                                .executes(ctx -> {
+                                    final ILing ling = lingOf(ctx.getSource());
+                                    if (ling == null) {
+                                        return 0;
+                                    }
+                                    final float value = com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "value");
+                                    ling.setLing(value);
+                                    if (ctx.getSource().getEntity() instanceof ServerPlayer player) {
+                                        net.ltdiamond.hei.ling.LingEvents.syncTo(player);
+                                    }
+                                    ctx.getSource().sendSuccess(
+                                            () -> Component.literal(String.format("[hei] 灵力设为 %.1f / %.1f",
+                                                    ling.getLing(), ling.getMaxLing())), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("lingmax")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("value", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.0F, 100000.0F))
+                                .executes(ctx -> {
+                                    final ILing ling = lingOf(ctx.getSource());
+                                    if (ling == null) {
+                                        return 0;
+                                    }
+                                    final float value = com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "value");
+                                    ling.setMaxLingOverride(value);
+                                    // 上限调低后，当前灵力夹到新上限
+                                    ling.setLing(ling.getLing());
+                                    if (ctx.getSource().getEntity() instanceof ServerPlayer player) {
+                                        net.ltdiamond.hei.ling.LingEvents.syncTo(player);
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            value <= 0.0F
+                                                    ? String.format("[hei] 灵力上限恢复公式计算: %.1f", ling.getMaxLing())
+                                                    : String.format("[hei] 灵力上限设为 %.1f", ling.getMaxLing())), false);
+                                    return 1;
+                                })))
                 .then(Commands.literal("talent")
                         .executes(ctx -> {
                             final ILing ling = lingOf(ctx.getSource());

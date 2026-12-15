@@ -17,8 +17,10 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = HeiMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class HeiHud {
 
-    private static final int BAR_WIDTH = 102;
-    private static final int BAR_HEIGHT = 5;
+    private static final int BAR_WIDTH = 76;
+    private static final int BAR_HEIGHT = 3;
+    /** 文字缩放：让 HUD 更紧凑（0.75 倍）。 */
+    private static final float TEXT_SCALE = 0.75F;
     private static final int COLOR_BACKDROP = 0x80000000;
     private static final int COLOR_FILL = 0xFF3FA9F5;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
@@ -39,7 +41,7 @@ public final class HeiHud {
         }
 
         final int x = (screenWidth - BAR_WIDTH) / 2;
-        final int y = screenHeight - 52;
+        final int y = screenHeight - 46;
 
         final float max = Math.max(1.0F, ClientLingCache.maxLing());
         final float ratio = Math.min(1.0F, Math.max(0.0F, ClientLingCache.ling() / max));
@@ -51,7 +53,14 @@ public final class HeiHud {
         final String work = shortName(ClientLingCache.selectedWork());
         final String text = String.format("灵力 %.0f/%.0f ｜ 半径 %d ｜ 灵气 %.2f ｜ %s",
                 ClientLingCache.ling(), max, ClientLingCache.radius(), ClientLingCache.aura(), work);
-        graphics.drawString(minecraft.font, text, x, y - 11, COLOR_TEXT, true);
+
+        // 文字按 0.75 缩放并居中，整体比原来小一圈
+        final float textWidth = minecraft.font.width(text) * TEXT_SCALE;
+        graphics.pose().pushPose();
+        graphics.pose().translate((screenWidth - textWidth) / 2.0F, y - 9.0F, 0.0F);
+        graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
+        graphics.drawString(minecraft.font, text, 0, 0, COLOR_TEXT, true);
+        graphics.pose().popPose();
     }
 
     private static String shortName(final String id) {
