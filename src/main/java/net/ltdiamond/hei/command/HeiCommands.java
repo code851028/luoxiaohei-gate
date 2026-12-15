@@ -214,30 +214,45 @@ public final class HeiCommands {
                             return 1;
                         }))
                         .then(Commands.literal("invite")
-                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
-                                            final ServerPlayer target = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+                                            final java.util.List<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
+                                            if (targets.size() != 1) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
+                                                return 0;
+                                            }
+                                            final ServerPlayer target = targets.get(0);
                                             net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
                                                     .addVisitor(owner.getUUID(), target.getUUID());
                                             ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已邀请 " + target.getGameProfile().getName()), false);
                                             return 1;
                                         })))
                         .then(Commands.literal("revoke")
-                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
-                                            final ServerPlayer target = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+                                            final java.util.List<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
+                                            if (targets.size() != 1) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
+                                                return 0;
+                                            }
+                                            final ServerPlayer target = targets.get(0);
                                             net.ltdiamond.hei.space.SpiritSpaceData.get(owner.server.overworld())
                                                     .removeVisitor(owner.getUUID(), target.getUUID());
                                             ctx.getSource().sendSuccess(() -> Component.literal("[hei] 已移除 " + target.getGameProfile().getName()), false);
                                             return 1;
                                         })))
                         .then(Commands.literal("visit")
-                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.player())
+                                .then(Commands.argument("target", net.minecraft.commands.arguments.EntityArgument.players())
                                         .executes(ctx -> {
                                             final ServerPlayer visitor = ctx.getSource().getPlayerOrException();
-                                            final ServerPlayer owner = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "target");
+                                            final java.util.List<ServerPlayer> targets = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "target");
+                                            if (targets.size() != 1) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 需要指定单个玩家"));
+                                                return 0;
+                                            }
+                                            final ServerPlayer owner = targets.get(0);
                                             net.ltdiamond.hei.space.SpaceManager.visit(visitor, owner);
                                             return 1;
                                         })))
