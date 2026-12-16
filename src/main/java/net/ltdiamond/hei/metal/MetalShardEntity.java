@@ -67,8 +67,10 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
 
     /** 引导时的伤害系数（相对正常飞行）。 */
     private static final float GUIDE_DAMAGE_FACTOR = 0.5F;
-    /** 引导时同一目标再次受击的冷却（tick）。 */
+    /** 引导/返航时同一目标再次受击的冷却（tick）。 */
     private static final int GUIDE_HIT_COOLDOWN = 12;
+    /** 返航途中撞到生物的伤害系数（动量模型照常生效）。 */
+    private static final float RETURN_HIT_FACTOR = 1.0F;
     /** 维持耗灵的结算间隔（tick）。 */
     private static final int UPKEEP_INTERVAL = 20;
     /** 每个玩家上一 tick 是否已经播过飞行风声（避免多片叠音）。 */
@@ -282,7 +284,7 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
 
         switch (this.state) {
             case STATE_FLYING -> this.tickFlying(server, owner);
-            case STATE_RETURNING -> this.tickReturning(owner);
+            case STATE_RETURNING -> this.tickReturning(server, owner);
             case STATE_GUIDED -> this.tickGuided(server, owner);
             case STATE_AUTO -> this.tickAuto(server, owner);
             default -> this.tickOrbit(owner);
@@ -664,7 +666,7 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         server.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 8, 0.15D, 0.15D, 0.15D, 0.05D);
     }
 
-    private void tickReturning(final Player owner) {
+    private void tickReturning(final ServerLevel server, final Player owner) {
         final MetalState.State state = MetalState.of(owner);
         final double radius = state.formation ? 0.9D : MetalState.orbitRadius(this.morph());
         final double height = state.formation ? 0.9D : ORBIT_HEIGHT;
@@ -678,8 +680,22 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             return;
         }
         final Vec3 step = delta.normalize().scale(Math.min(FLY_SPEED, distance));
+        final Vec3 from = this.position();
+        final Vec3 to = from.add(step);
+        // 返航不再无视实体：撞到活物一样按动量造成伤害与击退（同一目标 12 tick 冷却）
+        final EntityHitResult returnHit = ProjectileUtil.getEntityHitResult(server, this, from, to,
+                this.getBoundingBox().expandTowards(step).inflate(0.35D),
+                candidate -> candidate instanceof LivingEntity && candidate != owner && candidate.isAlive()
+                        && !(candidate.getId() == this.lastHitEntityId
+                        && this.tickCount - this.lastHitTick < GUIDE_HIT_COOLDOWN));
+        if (returnHit != null) {
+            final LivingEntity living = (LivingEntity) returnHit.getEntity();
+            this.lastHitEntityId = living.getId();
+            this.lastHitTick = this.tickCount;
+            this.damageLiving(server, owner, living, step, RETURN_HIT_FACTOR);
+        }
         this.setDeltaMovement(step);
-        this.setPos(this.getX() + step.x, this.getY() + step.y, this.getZ() + step.z);
+        this.setPos(to.x, to.y, to.z);
         this.faceDirection(step);
     }
 
