@@ -81,6 +81,18 @@ public final class HeiConfig {
         public final ForgeConfigSpec.DoubleValue perceptionPrecisionBase;
         public final ForgeConfigSpec.DoubleValue perceptionPrecisionMastery;
         public final ForgeConfigSpec.DoubleValue perceptionPrecisionSize;
+        /** 感知展开状态下每秒维持消耗的灵力。 */
+        public final ForgeConfigSpec.DoubleValue perceptionUpkeepPerSecond;
+        /** 方块是否干扰感知。 */
+        public final ForgeConfigSpec.BooleanValue perceptionBlockInterference;
+        /** 方块干扰的采样水平半径（格）。 */
+        public final ForgeConfigSpec.IntValue perceptionBlockInterferenceRadius;
+        /** 方块干扰的采样垂直半径（格）。 */
+        public final ForgeConfigSpec.IntValue perceptionBlockInterferenceVertical;
+        /** 满干扰时感知半径下降比例。 */
+        public final ForgeConfigSpec.DoubleValue perceptionBlockInterferenceRadiusPenalty;
+        /** 满干扰时感知精度下降量。 */
+        public final ForgeConfigSpec.DoubleValue perceptionBlockInterferencePrecisionPenalty;
 
         // ---- 死亡化树 ----
         public final ForgeConfigSpec.BooleanValue deathTree;
@@ -239,6 +251,24 @@ public final class HeiConfig {
                     .defineInRange("precisionMastery", 0.5D, 0.0D, 1.0D);
             this.perceptionPrecisionSize = builder
                     .defineInRange("precisionSize", 0.25D, 0.0D, 1.0D);
+            this.perceptionUpkeepPerSecond = builder
+                    .comment("感知展开（按 G 展开/收起）时每秒维持消耗的灵力。")
+                    .defineInRange("upkeepPerSecond", 0.5D, 0.0D, 50.0D);
+            this.perceptionBlockInterference = builder
+                    .comment("周围密集的实心方块是否轻微干扰感知（半径与精度下降）。")
+                    .define("blockInterference", true);
+            this.perceptionBlockInterferenceRadius = builder
+                    .comment("方块干扰的采样水平半径（格）：以玩家为中心统计实心方块占比。")
+                    .defineInRange("blockInterferenceRadius", 5, 1, 12);
+            this.perceptionBlockInterferenceVertical = builder
+                    .comment("方块干扰的采样垂直半径（格）。")
+                    .defineInRange("blockInterferenceVertical", 2, 0, 8);
+            this.perceptionBlockInterferenceRadiusPenalty = builder
+                    .comment("满干扰（采样区几乎全是实心方块）时感知半径下降比例，默认 -30%。")
+                    .defineInRange("blockInterferenceRadiusPenalty", 0.30D, 0.0D, 1.0D);
+            this.perceptionBlockInterferencePrecisionPenalty = builder
+                    .comment("满干扰时感知精度下降量，默认 -0.20。")
+                    .defineInRange("blockInterferencePrecisionPenalty", 0.20D, 0.0D, 1.0D);
             builder.pop();
 
             builder.push("death");

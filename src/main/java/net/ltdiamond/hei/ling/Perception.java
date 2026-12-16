@@ -3,7 +3,9 @@ package net.ltdiamond.hei.ling;
 import net.ltdiamond.hei.HeiConfig;
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.config.HeiTuning;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 对灵的感知。
@@ -30,6 +32,11 @@ public final class Perception {
     public static final float BASE_RADIUS = 8.0F;
     /** 每点空间半径带来的感知加成。 */
     public static final float RADIUS_PER_SIZE = 0.5F;
+    /** 方块干扰的默认采样参数与惩罚。 */
+    public static final int INTERFERENCE_RADIUS = 5;
+    public static final int INTERFERENCE_VERTICAL = 2;
+    public static final float INTERFERENCE_RADIUS_PENALTY = 0.30F;
+    public static final float INTERFERENCE_PRECISION_PENALTY = 0.20F;
 
     private Perception() {
     }
@@ -54,6 +61,55 @@ public final class Perception {
         final float fromMastery = HeiTuning.f(HeiConfig.COMMON.perceptionPrecisionMastery, 0.5F);
         final float fromSize = HeiTuning.f(HeiConfig.COMMON.perceptionPrecisionSize, 0.25F);
         return clamp01(base + fromMastery * mastery + fromSize * size);
+    }
+
+    /** 感知半径（含方块干扰）：{@code 基础半径 × (1 − 占比 × 半径惩罚)}。 */
+    public static float radius(final ILing ling, final Player player) {
+        final float penalty = HeiTuning.f(
+                HeiConfig.COMMON.perceptionBlockInterferenceRadiusPenalty, INTERFERENCE_RADIUS_PENALTY);
+        return radius(ling) * (1.0F - interference(player) * penalty);
+    }
+
+    /** 感知精度（含方块干扰）：{@code clamp01(基础精度 − 占比 × 精度惩罚)}。 */
+    public static float precision(final ILing ling, final Player player) {
+        final float penalty = HeiTuning.f(
+                HeiConfig.COMMON.perceptionBlockInterferencePrecisionPenalty, INTERFERENCE_PRECISION_PENALTY);
+        return clamp01(precision(ling) - interference(player) * penalty);
+    }
+
+    /**
+     * 方块干扰：以玩家为中心，统计水平半径 radius、垂直半径 vertical 范围内的实心方块占比（0–1）。
+     *
+     * <p>用 {@code isSolidRender} 判断实心（空气/水/草/花不算）；在露天时接近 0，
+     * 室内/地下/石堆里接近 1。占比越高，感知半径与精度被压得越低。</p>
+     */
+    public static float interference(final Player player) {
+        if (!HeiTuning.b(HeiConfig.COMMON.perceptionBlockInterference, true)) {
+            return 0.0F;
+        }
+        final int radius = Math.max(1,
+                HeiTuning.i(HeiConfig.COMMON.perceptionBlockInterferenceRadius, INTERFERENCE_RADIUS));
+        final int vertical = Math.max(0,
+                HeiTuning.i(HeiConfig.COMMON.perceptionBlockInterferenceVertical, INTERFERENCE_VERTICAL));
+        final BlockPos center = player.blockPosition();
+        final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int solid = 0;
+        int total = 0;
+        for (int y = -vertical; y <= vertical; y++) {
+            for (int x = -radius; x <= radius; x++) {
+                for (int z = -radius; z <= radius; z++) {
+                    if (x * x + z * z > radius * radius) {
+                        continue;
+                    }
+                    cursor.set(center.getX() + x, center.getY() + y, center.getZ() + z);
+                    total++;
+                    if (player.level().getBlockState(cursor).isSolidRender(player.level(), cursor)) {
+                        solid++;
+                    }
+                }
+            }
+        }
+        return total == 0 ? 0.0F : (float) solid / total;
     }
 
     public static Tier tier(final float precision) {

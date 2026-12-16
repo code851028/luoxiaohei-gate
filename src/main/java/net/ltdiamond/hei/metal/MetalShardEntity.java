@@ -118,6 +118,8 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         this.setOwner(owner);
         this.orbitIndex = orbitIndex;
         this.setPos(owner.getX(), owner.getY() + ORBIT_HEIGHT, owner.getZ());
+        // 自己控制的金属片带发光轮廓，远处也能看清片在哪
+        this.setGlowingTag(true);
     }
 
     @Override
@@ -137,6 +139,7 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         this.stateTicks = tag.getInt("HeiTicks");
         this.damage = tag.getFloat("HeiDamage");
         this.setMorph(tag.getInt("HeiMorph"));
+        this.setGlowingTag(true);
     }
 
     @Override

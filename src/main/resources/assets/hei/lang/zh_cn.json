@@ -2,7 +2,7 @@
   "itemGroup.hei.main": "众生之门",
   "key.categories.hei": "众生之门",
   "key.hei.cast": "施放做功",
-  "key.hei.perception": "感知脉冲",
+  "key.hei.perception": "感知展开/收起(G)",
   "key.hei.wheel": "做功轮盘",
   "key.hei.portal_z": "传送门：法向共线(Z)",
   "key.hei.portal_x": "传送门：法向水平(X)",
@@ -168,5 +168,7 @@
   "metal.hei.auto_on": "自动索敌：开",
   "metal.hei.auto_off": "自动索敌：关",
   "metal.hei.no_ling": "灵力不足（需要 %s）",
-  "metal.hei.out_of_ling": "灵力耗尽，金属片失控"
+  "metal.hei.out_of_ling": "灵力耗尽，金属片失控",
+  "perception.hei.cancelled": "感知已收起",
+  "perception.hei.out_of_ling": "灵力耗尽，感知中断"
 }

@@ -42,8 +42,23 @@ public final class LingEvents {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }
+        PerceptionService.tick(player);
         if (player.tickCount % 20 == 0) {
             syncTo(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PerceptionService.forget(player.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(final PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PerceptionService.deactivate(player);
         }
     }
 

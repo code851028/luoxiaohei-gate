@@ -171,10 +171,14 @@ public final class HeiCommands {
                     if (ling == null) {
                         return 0;
                     }
-                    final float precision = Perception.precision(ling);
+                    final ServerPlayer viewer = ctx.getSource().getPlayer();
+                    final float precision = viewer == null ? Perception.precision(ling) : Perception.precision(ling, viewer);
+                    final float radius = viewer == null ? Perception.radius(ling) : Perception.radius(ling, viewer);
+                    final float interference = viewer == null ? 0.0F : Perception.interference(viewer);
                     ctx.getSource().sendSuccess(() -> Component.literal(String.format(
-                            "[hei] 感知半径 %.1f 格 ｜ 精度 %.2f（%s）",
-                            Perception.radius(ling), precision, Perception.tier(precision)
+                            "[hei] 感知半径 %.1f 格 ｜ 精度 %.2f（%s） ｜ 方块干扰 %.0f%%（基础半径 %.1f / 精度 %.2f）",
+                            radius, precision, Perception.tier(precision), interference * 100.0F,
+                            Perception.radius(ling), Perception.precision(ling)
                     )), false);
                     return 1;
                 }))

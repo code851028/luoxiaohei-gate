@@ -7,7 +7,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-/** 客户端 → 服务端：请求一次感知脉冲。 */
+/** 客户端 → 服务端：切换感知展开/收起（按 G）。 */
 public record PerceptionPulsePacket() {
 
     public static void encode(final PerceptionPulsePacket packet, final FriendlyByteBuf buf) {
@@ -23,7 +23,7 @@ public record PerceptionPulsePacket() {
         context.enqueueWork(() -> {
             final ServerPlayer player = context.getSender();
             if (player != null) {
-                PerceptionService.pulse(player);
+                PerceptionService.toggle(player);
             }
         });
         context.setPacketHandled(true);
