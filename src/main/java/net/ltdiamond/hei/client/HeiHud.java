@@ -51,7 +51,7 @@ public final class HeiHud {
         graphics.fill(x, y, x + (int) (BAR_WIDTH * ratio), y + BAR_HEIGHT, COLOR_FILL);
 
         final String work = shortName(ClientLingCache.selectedWork());
-        final String text = String.format("灵力 %.0f/%.0f ｜ 半径 %d ｜ 灵气 %.2f ｜ %s",
+        final String text = String.format("灵力 %.1f/%.0f ｜ 半径 %d ｜ 灵气 %.2f ｜ %s",
                 ClientLingCache.ling(), max, ClientLingCache.radius(), ClientLingCache.aura(), work);
 
         // 文字按 0.75 缩放并居中，整体比原来小一圈

@@ -38,6 +38,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /**
  * 一片被金系操控的金属片。
  *
@@ -68,6 +71,8 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
     private static final int GUIDE_HIT_COOLDOWN = 12;
     /** 维持耗灵的结算间隔（tick）。 */
     private static final int UPKEEP_INTERVAL = 20;
+    /** 每个玩家上一 tick 是否已经播过飞行风声（避免多片叠音）。 */
+    private static final Map<Player, Integer> LAST_FLIGHT_SOUND = new WeakHashMap<>();
 
     /** 同步给客户端：当前形态（渲染形状与大小）。 */
     private static final EntityDataAccessor<Integer> DATA_MORPH =
@@ -282,6 +287,28 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             case STATE_AUTO -> this.tickAuto(server, owner);
             default -> this.tickOrbit(owner);
         }
+        this.flightSound(server, owner);
+    }
+
+    /**
+     * 连续飞行环境音：每玩家每 tick 最多一次的低音量风噪（原版鞘翅风声，1.0 音高）。
+     * 只在有金属片真的在飞（本 tick 位移不为 0）时响；重写后不再使用短促的 RIPTIDE 高音。
+     */
+    private void flightSound(final ServerLevel server, final Player owner) {
+        if (this.state != STATE_FLYING && this.state != STATE_GUIDED && this.state != STATE_AUTO
+                && this.state != STATE_RETURNING) {
+            return;
+        }
+        if (this.getDeltaMovement().lengthSqr() < 0.01D) {
+            return;
+        }
+        final Integer last = LAST_FLIGHT_SOUND.get(owner);
+        if (last != null && last == owner.tickCount) {
+            return;
+        }
+        LAST_FLIGHT_SOUND.put(owner, owner.tickCount);
+        server.playSound(null, owner.getX(), owner.getY(), owner.getZ(),
+                SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 0.06F, 1.0F);
     }
 
     /**
@@ -289,9 +316,6 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
      * 创造模式不扣；灵力不够时把灵力压到 0、提示玩家并让这片失控落地。
      */
     private boolean chargeUpkeep(final Player owner) {
-        if (owner.getAbilities().instabuild) {
-            return true;
-        }
         if ((this.tickCount + this.orbitIndex * 3) % UPKEEP_INTERVAL != 0) {
             return true;
         }
@@ -372,12 +396,6 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             server.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(),
                     1, 0.02D, 0.02D, 0.02D, 0.0D);
         }
-        // 引导飞行音：低音量的破浪声，按片序错开音高
-        if (this.tickCount % 8 == 0) {
-            server.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 0.08F,
-                    1.9F + (this.orbitIndex % 4) * 0.05F);
-        }
     }
 
     private void tickOrbit(final Player owner) {
@@ -423,20 +441,18 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         if (nearest == null) {
             return;
         }
-        // 编阵切割也耗灵：不够就不切（避免无消耗白嫖）
-        if (!owner.getAbilities().instabuild) {
-            final ILing ling = owner.getCapability(LingCapability.LING).orElse(null);
-            if (ling == null) {
-                return;
-            }
-            final double cost = HeiTuning.d(HeiConfig.COMMON.metalFormationAttackCost, 0.3D);
-            if (ling.getLing() < cost) {
-                return;
-            }
-            ling.setLing(ling.getLing() - (float) cost);
-            if (owner instanceof ServerPlayer player) {
-                LingEvents.syncTo(player);
-            }
+        // 编阵切割也耗灵（创造模式同样消耗）：不够就不切
+        final ILing ling = owner.getCapability(LingCapability.LING).orElse(null);
+        if (ling == null) {
+            return;
+        }
+        final double cost = HeiTuning.d(HeiConfig.COMMON.metalFormationAttackCost, 0.3D);
+        if (ling.getLing() < cost) {
+            return;
+        }
+        ling.setLing(ling.getLing() - (float) cost);
+        if (owner instanceof ServerPlayer player) {
+            LingEvents.syncTo(player);
         }
         nearest.hurt(server.damageSources().thrown(this, owner),
                 Math.max(0.5F, this.damage * MetalActions.FORMATION_DAMAGE));
@@ -521,12 +537,6 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         // 拖尾：飞行中留一串电火花，远处也看得见片往哪儿飞
         server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                 this.getX(), this.getY(), this.getZ(), 2, 0.06D, 0.06D, 0.06D, 0.01D);
-        // 飞行音：低音量破浪声（多片时按片序错开音高，不糊成一片）
-        if (this.tickCount % 5 == 0) {
-            server.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 0.12F,
-                    1.7F + (this.orbitIndex % 4) * 0.05F);
-        }
 
         if (this.stateTicks > FLY_TIMEOUT) {
             this.toReturning();
@@ -620,9 +630,6 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         if (this.tickCount % 5 == 0) {
             server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                     this.getX(), this.getY(), this.getZ(), 2, 0.06D, 0.06D, 0.06D, 0.01D);
-            server.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 0.12F,
-                    1.7F + (this.orbitIndex % 4) * 0.05F);
         }
     }
 

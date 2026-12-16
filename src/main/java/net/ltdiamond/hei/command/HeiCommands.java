@@ -2,9 +2,11 @@ package net.ltdiamond.hei.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.ltdiamond.hei.HeiConfig;
 import net.ltdiamond.hei.HeiMod;
 import net.ltdiamond.hei.config.HeiGameRules;
 import net.ltdiamond.hei.config.HeiSettings;
+import net.ltdiamond.hei.config.HeiTuning;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
 import net.ltdiamond.hei.ling.Perception;
@@ -351,7 +353,11 @@ public final class HeiCommands {
                         return 0;
                     }
                     final StringBuilder builder = new StringBuilder("[hei] 金系操控");
-                    builder.append(String.format("（熟练度 %.1f，金属片上限 %d）", ling.getMastery(MetalControl.MASTERY_KEY), MetalControl.maxShards(ling.getRadius())));
+                    builder.append(String.format("（熟练度 %.1f，金属片上限 %d，维持 %.2f/片/秒，发射 %.2f/片，收片 %.2f/片）",
+                            ling.getMastery(MetalControl.MASTERY_KEY), MetalControl.maxShards(ling.getRadius()),
+                            HeiTuning.d(HeiConfig.COMMON.metalUpkeepPerShardSecond, 0.2D),
+                            HeiTuning.d(HeiConfig.COMMON.metalLaunchCostPerShard, 0.8D),
+                            HeiTuning.d(HeiConfig.COMMON.metalCollectCostPerShard, 0.8D)));
                     for (final MetalControlMode mode : MetalControlMode.values()) {
                         builder.append(String.format(" %s[%s]", mode.id(), mode.unlocked(ling) ? "已领悟" : "未领悟"));
                     }
@@ -383,6 +389,7 @@ public final class HeiCommands {
                         }
                     }
                     builder.append(String.format(" perception=%.1f", ling.getMastery(Perception.MASTERY_KEY)));
+                    builder.append(String.format(" metal_control=%.1f", ling.getMastery(MetalControl.MASTERY_KEY)));
                     ctx.getSource().sendSuccess(() -> Component.literal(builder.toString()), false);
                     return 1;
                 })

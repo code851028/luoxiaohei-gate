@@ -167,6 +167,6 @@
   "metal.hei.auto_target": "Auto target",
   "metal.hei.auto_on": "Auto target: ON",
   "metal.hei.auto_off": "Auto target: OFF",
-  "metal.hei.no_ling": "Not enough ling",
+  "metal.hei.no_ling": "Not enough ling (need %s)",
   "metal.hei.out_of_ling": "Out of ling — metal shards fall out of control"
 }

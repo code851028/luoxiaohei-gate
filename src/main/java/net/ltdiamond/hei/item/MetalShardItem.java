@@ -72,17 +72,16 @@ public class MetalShardItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        // 收片入阵也是一次御灵做功：消耗灵力（创造模式不扣）
-        if (!player.getAbilities().instabuild) {
-            final double cost = HeiTuning.d(HeiConfig.COMMON.metalCollectCostPerShard, 0.8D);
-            if (ling.getLing() < cost) {
-                player.displayClientMessage(Component.translatable("metal.hei.no_ling"), true);
-                return InteractionResultHolder.fail(stack);
-            }
-            ling.setLing(ling.getLing() - (float) cost);
-            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                LingEvents.syncTo(serverPlayer);
-            }
+        // 收片入阵也是一次御灵做功：消耗灵力（创造模式同样消耗）
+        final double cost = HeiTuning.d(HeiConfig.COMMON.metalCollectCostPerShard, 0.8D);
+        if (ling.getLing() < cost) {
+            player.displayClientMessage(Component.translatable("metal.hei.no_ling",
+                    String.format("%.1f", cost)), true);
+            return InteractionResultHolder.fail(stack);
+        }
+        ling.setLing(ling.getLing() - (float) cost);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            LingEvents.syncTo(serverPlayer);
         }
         final MetalShardEntity shard = new MetalShardEntity(level, player, MetalShards.nextIndex(shards));
         shard.setDamage(MetalShards.damageFor(ling));

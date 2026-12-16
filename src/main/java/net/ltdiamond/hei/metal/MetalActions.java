@@ -94,16 +94,15 @@ public final class MetalActions {
             message(player, "metal.hei.no_shard");
             return;
         }
-        // 控制金属片属于御灵做功：发射每片都要耗灵（创造模式不扣）
-        if (!player.getAbilities().instabuild) {
-            final double cost = HeiTuning.d(HeiConfig.COMMON.metalLaunchCostPerShard, 0.8D) * shards.size();
-            if (ling.getLing() < cost) {
-                message(player, "metal.hei.no_ling");
-                return;
-            }
-            ling.setLing(ling.getLing() - (float) cost);
-            LingEvents.syncTo(player);
+        // 控制金属片属于御灵做功：发射每片都要耗灵（创造模式同样消耗）
+        final double cost = HeiTuning.d(HeiConfig.COMMON.metalLaunchCostPerShard, 0.8D) * shards.size();
+        if (ling.getLing() < cost) {
+            player.displayClientMessage(Component.translatable("metal.hei.no_ling",
+                    String.format("%.1f", cost)), true);
+            return;
         }
+        ling.setLing(ling.getLing() - (float) cost);
+        LingEvents.syncTo(player);
         final MetalState.State state = MetalState.of(player);
         final float damage = MetalShards.damageFor(ling) * MetalState.damageMultiplier(state.morph);
         final Vec3 direction = player.getLookAngle();
