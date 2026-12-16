@@ -7,7 +7,7 @@
 - 包名：`net.ltdiamond.hei`
 - 作者：LtDiamond
 - 平台：Minecraft 1.20.1 / Forge 47.x（开发用 47.2.20，已在本机 47.4.28 客户端与 47.4.28 服务端实测）
-- 当前版本：**0.9.3**（构建产物见 Actions 的 `hei-jar` artifact，或本地 `build/libs/`）
+- 当前版本：**0.9.4**（构建产物见 Actions 的 `hei-jar` artifact，或本地 `build/libs/`）
 - 仓库：<https://github.com/code851028/luoxiaohei-gate>
 
 ---
@@ -132,7 +132,9 @@
   撞硬方块（三叉戟落地）、召回（返回声）、编阵切割（命中声）；
   飞行/引导/自动攻击/回位是**连续的低音量风噪**（原版鞘翅风声，每玩家每 tick 至多一次，0.06 音量、1.0 音高），
   不再有 0.9.0 那种短促高频声。
-- **查询一致**：`/hei mastery` 会列出 `metal_control`；`/hei metal` 显示熟练度、片数上限与维持/发射/收片耗灵；
+- **熟练度指令**（OP）：`/hei mastery <项> <0..100>` 设置单项（补全支持 `lift`…`perception`、`metal_control`、
+  `all`；别名词 `metal`）；`/hei mastery` 列出全部（含 `metal_control`）；`/hei metal` 显示熟练度、
+  片数上限与维持/发射/收片耗灵；
   HUD 灵力显示到 0.1，发射/收片/维持的扣减立刻可见。
 - **自动索敌**（0.9.0）：`./>` 键开关；开启后**准星指向的活物会高亮**并锁定，所有金属片自动
   扑上去持续攻击**直到目标死亡**；没有指向时沿用当前锁定，目标死亡后优先重新指向，否则自动选
@@ -209,7 +211,7 @@ GameRule 0 表示跟随配置（`heiWorkPower`/`heiWorkCost`/`heiAuraScale` 为�
    ```mcfunction
    /hei radius 30
    /hei talent affinity true
-   /hei mastery metal_control 100
+   /hei mastery metal_control 100   /hei mastery all 100   # 或 /hei mastery perception 100
    /hei element metal
    /gamerule heiSpaceAffinity 1000     # 让之后新建的玩家 100% 带空间亲和
    ```

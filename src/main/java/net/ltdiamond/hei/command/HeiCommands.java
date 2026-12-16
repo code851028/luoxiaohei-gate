@@ -399,6 +399,18 @@ public final class HeiCommands {
                 })
                         .then(Commands.argument("work", StringArgumentType.word())
                                 .requires(source -> source.hasPermission(2))
+                                .suggests((ctx, builder) -> {
+                                    for (final LingWork work : LingWorkRegistry.all()) {
+                                        final ResourceLocation id = LingWorkRegistry.idOf(work);
+                                        if (id != null) {
+                                            builder.suggest(id.getPath());
+                                        }
+                                    }
+                                    builder.suggest("perception");
+                                    builder.suggest("metal_control");
+                                    builder.suggest("all");
+                                    return builder.buildFuture();
+                                })
                                 .then(Commands.argument("value", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.0F, 100.0F))
                                         .executes(ctx -> {
                                             final ILing ling = lingOf(ctx.getSource());
@@ -406,14 +418,38 @@ public final class HeiCommands {
                                                 return 0;
                                             }
                                             final String raw = StringArgumentType.getString(ctx, "work");
-                                            final ResourceLocation key = raw.contains(":")
-                                                    ? ResourceLocation.tryParse(raw)
-                                                    : ResourceLocation.tryParse(HeiMod.MOD_ID + ":" + raw);
-                                            if (key == null) {
-                                                ctx.getSource().sendFailure(Component.literal("[hei] 非法 id：" + raw));
+                                            final java.util.List<ResourceLocation> keys = new java.util.ArrayList<>();
+                                            for (final LingWork work : LingWorkRegistry.all()) {
+                                                final ResourceLocation id = LingWorkRegistry.idOf(work);
+                                                if (id != null) {
+                                                    keys.add(id);
+                                                }
+                                            }
+                                            keys.add(Perception.MASTERY_KEY);
+                                            keys.add(MetalControl.MASTERY_KEY);
+                                            final float value = com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "value");
+                                            if (raw.equalsIgnoreCase("all")) {
+                                                for (final ResourceLocation key : keys) {
+                                                    ling.addMastery(key, value - ling.getMastery(key));
+                                                }
+                                                ctx.getSource().sendSuccess(
+                                                        () -> Component.literal("[hei] 所有熟练度设为 " + value), false);
+                                                return 1;
+                                            }
+                                            final ResourceLocation key;
+                                            if (raw.equalsIgnoreCase("metal") || raw.equalsIgnoreCase("metal_control")) {
+                                                key = MetalControl.MASTERY_KEY;
+                                            } else if (raw.equalsIgnoreCase("perception")) {
+                                                key = Perception.MASTERY_KEY;
+                                            } else if (raw.contains(":")) {
+                                                key = ResourceLocation.tryParse(raw);
+                                            } else {
+                                                key = ResourceLocation.tryParse(HeiMod.MOD_ID + ":" + raw);
+                                            }
+                                            if (key == null || !keys.contains(key)) {
+                                                ctx.getSource().sendFailure(Component.literal("[hei] 未知熟练度项：" + raw));
                                                 return 0;
                                             }
-                                            final float value = com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "value");
                                             ling.addMastery(key, value - ling.getMastery(key));
                                             ctx.getSource().sendSuccess(
                                                     () -> Component.literal("[hei] 熟练度 " + key + " = " + value), false);
