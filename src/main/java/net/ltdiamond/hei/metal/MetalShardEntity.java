@@ -59,6 +59,8 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
     public static final int STATE_FLYING = 1;
     public static final int STATE_RETURNING = 2;
     public static final int STATE_GUIDED = 3;
+    /** 自动索敌：自动扑向目标并持续攻击（撞击后有引导冷却）。 */
+    public static final int STATE_AUTO = 4;
 
     /** 引导时的伤害系数（相对正常飞行）。 */
     private static final float GUIDE_DAMAGE_FACTOR = 0.5F;
@@ -90,8 +92,10 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
     private int orbitIndex;
     private int stateTicks;
     private float damage = 2.0F;
-    /** 追踪目标实体 id（服务端，-1 = 无）。 */
+    /** 追踪/自动索敌目标实体 id（服务端，-1 = 无）。 */
     private int trackId = -1;
+    /** 自动索敌撞击后的引导冷却（tick）。 */
+    private int autoCooldown;
     /** 引导时上一次命中的目标与时间（单目标冷却，不存档）。 */
     private int lastHitEntityId = -1;
     private int lastHitTick = -100;
@@ -219,6 +223,31 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         }
     }
 
+    /** 自动索敌：进入自动攻击状态。 */
+    public void startAuto() {
+        if (this.state != STATE_AUTO) {
+            this.state = STATE_AUTO;
+            this.stateTicks = 0;
+            this.autoCooldown = 0;
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    /** 脱出自动攻击（关闭模式、目标丢失、玩家死亡）。 */
+    public void stopAuto() {
+        if (this.state == STATE_AUTO) {
+            this.toReturning();
+        }
+    }
+
+    /** 自动索敌切换目标：清掉撞击冷却，马上扑向新目标。 */
+    public void retargetAuto(final int entityId) {
+        if (this.trackId != entityId) {
+            this.trackId = entityId;
+            this.autoCooldown = 0;
+        }
+    }
+
     private void toReturning() {
         this.state = STATE_RETURNING;
         this.stateTicks = 0;
@@ -250,6 +279,7 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             case STATE_FLYING -> this.tickFlying(server, owner);
             case STATE_RETURNING -> this.tickReturning(owner);
             case STATE_GUIDED -> this.tickGuided(server, owner);
+            case STATE_AUTO -> this.tickAuto(server, owner);
             default -> this.tickOrbit(owner);
         }
     }
@@ -270,7 +300,7 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             return true;
         }
         final boolean active = this.state == STATE_FLYING || this.state == STATE_GUIDED
-                || MetalState.of(owner).formation;
+                || this.state == STATE_AUTO || MetalState.of(owner).formation;
         double cost = HeiTuning.d(HeiConfig.COMMON.metalUpkeepPerShardSecond, 0.2D);
         if (active) {
             cost *= HeiTuning.d(HeiConfig.COMMON.metalActiveUpkeepMultiplier, 1.5D);
@@ -416,13 +446,6 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
     }
 
     private void tickFlying(final ServerLevel server, final Player owner) {
-        // 自动索敌：开启时目标丢失/死亡就重新选最近的敌人
-        if (MetalState.of(owner).autoTarget) {
-            final Entity current = this.trackId >= 0 ? server.getEntity(this.trackId) : null;
-            if (current == null || !current.isAlive() || current == owner) {
-                this.trackId = idOf(MetalActions.findAutoTarget(owner));
-            }
-        }
         Vec3 movement = this.getDeltaMovement();
         if (movement.lengthSqr() < 0.0001D) {
             movement = owner.getLookAngle().scale(MetalPhysics.nominalSpeed(this.morph()));
@@ -510,6 +533,99 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         }
     }
 
+    /**
+     * 自动索敌：持续扑向目标；撞击后悬停冷却，冷却结束继续攻击，直到目标死亡。
+     * 冷却由熟练度缩短（见 {@link MetalActions#autoHitCooldown(Player)}）。
+     */
+    private void tickAuto(final ServerLevel server, final Player owner) {
+        final Entity target = this.trackId >= 0 ? server.getEntity(this.trackId) : null;
+        if (target == null || !target.isAlive() || target == owner) {
+            this.toReturning();
+            return;
+        }
+        final Vec3 aimPoint = target.getBoundingBox().getCenter();
+
+        // 撞击后的引导冷却：悬停并面向目标
+        if (this.autoCooldown > 0) {
+            this.autoCooldown--;
+            this.setDeltaMovement(Vec3.ZERO);
+            this.faceDirection(aimPoint.subtract(this.position()));
+            return;
+        }
+
+        final Vec3 delta = aimPoint.subtract(this.position());
+        final double distance = delta.length();
+        if (distance < 0.06D) {
+            this.autoCooldown = MetalActions.autoHitCooldown(owner);
+            this.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        final double speed = MetalPhysics.nominalSpeed(this.morph());
+        final Vec3 step = delta.normalize().scale(Math.min(speed, distance));
+        final Vec3 from = this.position();
+        final Vec3 to = from.add(step);
+
+        final EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(server, this, from, to,
+                this.getBoundingBox().expandTowards(step).inflate(0.4D),
+                candidate -> candidate instanceof LivingEntity && candidate != owner && candidate.isAlive());
+        if (entityHit != null) {
+            if (entityHit.getEntity() instanceof LivingEntity living) {
+                this.damageLiving(server, owner, living, step, 1.0F);
+            }
+            this.autoCooldown = MetalActions.autoHitCooldown(owner);
+            this.setDeltaMovement(Vec3.ZERO);
+            this.faceDirection(aimPoint.subtract(this.position()));
+            return;
+        }
+
+        final BlockHitResult blockHit = server.clip(new ClipContext(from, to,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (blockHit.getType() != HitResult.Type.MISS) {
+            final BlockPos pos = blockHit.getBlockPos();
+            final BlockState state = server.getBlockState(pos);
+            final double mass = MetalPhysics.mass(this.morph());
+            double momentum = mass * step.length();
+            final double cost = MetalPhysics.cutCost(server, pos, state);
+            if (MetalPhysics.ownerMayBreak(owner) && MetalPhysics.canCut(server, pos, state)
+                    && momentum >= cost) {
+                momentum -= cost;
+                server.destroyBlock(pos, true, this);
+                this.blockHitEffects(server, blockHit.getLocation().x,
+                        blockHit.getLocation().y, blockHit.getLocation().z);
+                final double newSpeed = momentum / mass;
+                if (newSpeed >= MetalPhysics.minFlightMomentum()) {
+                    final Vec3 next = step.normalize().scale(newSpeed);
+                    this.setPos(blockHit.getLocation().x + next.x * 0.05D,
+                            blockHit.getLocation().y + next.y * 0.05D,
+                            blockHit.getLocation().z + next.z * 0.05D);
+                    this.setDeltaMovement(next);
+                    this.faceDirection(next);
+                } else {
+                    this.setDeltaMovement(Vec3.ZERO);
+                    this.faceDirection(delta);
+                }
+                return;
+            }
+            // 被挡住：贴在方块表面停住（切不动就不穿墙）
+            final Vec3 stop = blockHit.getLocation().subtract(step.normalize().scale(0.05D));
+            this.setPos(stop.x, stop.y, stop.z);
+            this.setDeltaMovement(Vec3.ZERO);
+            this.faceDirection(delta);
+            return;
+        }
+
+        this.setPos(to.x, to.y, to.z);
+        this.setDeltaMovement(step);
+        this.faceDirection(step);
+        if (this.tickCount % 5 == 0) {
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    this.getX(), this.getY(), this.getZ(), 2, 0.06D, 0.06D, 0.06D, 0.01D);
+            server.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 0.12F,
+                    1.7F + (this.orbitIndex % 4) * 0.05F);
+        }
+    }
+
     /** 命中生物：按动量结算伤害与击退（见 {@link MetalPhysics}），随后回位。 */
     private void hit(final ServerLevel server, final Player owner, final Entity target, final Vec3 velocity) {
         if (target instanceof LivingEntity living) {
@@ -580,10 +696,6 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         final double horizontal = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         this.setYRot((float) (Mth.atan2(-dir.x, dir.z) * 180.0F / Math.PI));
         this.setXRot((float) (-Mth.atan2(dir.y, horizontal) * 180.0F / Math.PI));
-    }
-
-    private static int idOf(final Entity entity) {
-        return entity == null ? -1 : entity.getId();
     }
 
     private void spark(final ServerLevel server, final Vec3 at) {

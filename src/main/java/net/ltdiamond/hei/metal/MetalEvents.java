@@ -2,6 +2,7 @@ package net.ltdiamond.hei.metal;
 
 import net.ltdiamond.hei.HeiMod;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -19,8 +20,21 @@ public final class MetalEvents {
     }
 
     @SubscribeEvent
+    public static void onPlayerTick(final TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        final MetalState.State state = MetalState.peek(player);
+        if (state == null || !state.autoTarget) {
+            return;
+        }
+        MetalActions.tickAutoTarget(player);
+    }
+
+    @SubscribeEvent
     public static void onLogout(final PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            MetalActions.clearAutoTarget(player);
             MetalState.remove(player.getUUID());
         }
     }
@@ -28,6 +42,7 @@ public final class MetalEvents {
     @SubscribeEvent
     public static void onRespawn(final PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            MetalActions.clearAutoTarget(player);
             MetalState.remove(player.getUUID());
         }
     }

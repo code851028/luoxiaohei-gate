@@ -39,6 +39,11 @@ public final class MetalState {
         return STATES.computeIfAbsent(player.getUUID(), id -> new State());
     }
 
+    /** 只读查询：没建立过状态就返回 null（不创建）。 */
+    public static State peek(final Player player) {
+        return STATES.get(player.getUUID());
+    }
+
     public static void remove(final UUID id) {
         STATES.remove(id);
     }
@@ -46,8 +51,12 @@ public final class MetalState {
     public static final class State {
         public boolean guiding;
         public boolean formation;
-        /** 自动索敌开关（> 键），开启后发射自动选最近的敌人。 */
+        /** 自动索敌开关（> 键），开启后指向的实体高亮并自动攻击。 */
         public boolean autoTarget;
+        /** 自动索敌当前锁定的实体 id（-1 = 无）。 */
+        public int autoTargetId = -1;
+        /** 锁定前该实体是否已经自带发光（关掉时要还原）。 */
+        public boolean autoTargetWasGlowing;
         public int morph = MORPH_SWORD;
         public int trackId = -1;
     }

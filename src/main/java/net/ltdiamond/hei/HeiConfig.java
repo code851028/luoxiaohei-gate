@@ -148,6 +148,10 @@ public final class HeiConfig {
         public final ForgeConfigSpec.DoubleValue metalFormationAttackCost;
         /** 自动索敌的搜索半径（格）。 */
         public final ForgeConfigSpec.DoubleValue metalAutoTargetRange;
+        /** 自动索敌撞击后的引导冷却（tick，未计熟练度减免）。 */
+        public final ForgeConfigSpec.DoubleValue metalAutoHitCooldownTicks;
+        /** 熟练度对自动索敌撞击冷却的减免（满熟练减多少比例）。 */
+        public final ForgeConfigSpec.DoubleValue metalAutoHitCooldownMasteryReduction;
 
         // ---- 每项做功的基础数值 ----
         public final WorkTuning lift;
@@ -369,8 +373,14 @@ public final class HeiConfig {
                     .comment("【耗灵】编阵自动切割一次目标的灵力消耗。")
                     .defineInRange("formationAttackCost", 0.3D, 0.0D, 100.0D);
             this.metalAutoTargetRange = builder
-                    .comment("【自动索敌】搜索半径（格）。优先敌对生物，其次其他玩家。")
+                    .comment("【自动索敌】搜索半径（格）。指向的实体优先，没有指向时退而找最近的敌人。")
                     .defineInRange("autoTargetRange", 24.0D, 1.0D, 64.0D);
+            this.metalAutoHitCooldownTicks = builder
+                    .comment("【自动索敌】撞击后的引导冷却（tick）。冷却期间金属片悬停，之后继续扑向目标。")
+                    .defineInRange("autoHitCooldownTicks", 20.0D, 1.0D, 200.0D);
+            this.metalAutoHitCooldownMasteryReduction = builder
+                    .comment("【自动索敌】熟练度对撞击冷却的减免：冷却 = 基础 × (1 − 减免 × 熟练度/100)，最低 2 tick。")
+                    .defineInRange("autoHitCooldownMasteryReduction", 0.6D, 0.0D, 1.0D);
             builder.pop();
         }
     }

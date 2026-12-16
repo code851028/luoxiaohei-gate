@@ -8,12 +8,16 @@ import net.ltdiamond.hei.ling.LingEvents;
 import net.ltdiamond.hei.ling.YulingLing;
 import net.ltdiamond.hei.work.Element;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -103,8 +107,7 @@ public final class MetalActions {
         final MetalState.State state = MetalState.of(player);
         final float damage = MetalShards.damageFor(ling) * MetalState.damageMultiplier(state.morph);
         final Vec3 direction = player.getLookAngle();
-        // 自动索敌：开启时忽略手动目标，发射瞬间重新选最近的敌人
-        final int targetId = state.autoTarget ? idOf(findAutoTarget(player)) : state.trackId;
+        final int targetId = state.trackId;
         for (final MetalShardEntity shard : shards) {
             shard.setDamage(damage);
             shard.setMorph(state.morph);
@@ -165,16 +168,128 @@ public final class MetalActions {
         message(player, MetalState.morphKey(state.morph));
     }
 
-    /** 自动索敌开关。 */
+    /** 自动索敌开关：开启后指向的实体高亮，所有金属片自动扑上去直到目标死亡。 */
     public static void toggleAutoTarget(final ServerPlayer player) {
         final MetalState.State state = MetalState.of(player);
         state.autoTarget = !state.autoTarget;
+        if (!state.autoTarget) {
+            releaseAutoHighlight(player, state);
+            for (final MetalShardEntity shard : MetalShards.ownedBy(player)) {
+                shard.stopAuto();
+            }
+        }
         message(player, state.autoTarget ? "metal.hei.auto_on" : "metal.hei.auto_off");
     }
 
     /**
-     * 自动索敌：先在搜索半径内找最近的敌对生物（{@code Enemy}），
+     * 每 tick 由 {@code MetalEvents} 调用：维护自动索敌目标、高亮，并指挥金属片持续攻击。
+     *
+     * <p>目标选择优先级：准星指向的活物（可随时换目标）→ 当前锁定目标（仍存活）→ 最近的敌人。</p>
+     */
+    public static void tickAutoTarget(final ServerPlayer player) {
+        final MetalState.State state = MetalState.of(player);
+        if (!state.autoTarget) {
+            return;
+        }
+        if (!player.isAlive()) {
+            stopAutoAttack(player, state);
+            return;
+        }
+        Entity target = findPointedTarget(player);
+        if (target == null && state.autoTargetId >= 0) {
+            final Entity locked = player.level().getEntity(state.autoTargetId);
+            if (locked != null && locked.isAlive() && locked.level() == player.level()) {
+                target = locked;
+            }
+        }
+        if (target == null) {
+            target = findAutoTarget(player);
+        }
+        if (target == null) {
+            stopAutoAttack(player, state);
+            return;
+        }
+        final int newId = target.getId();
+        if (newId != state.autoTargetId) {
+            releaseAutoHighlight(player, state);
+            state.autoTargetWasGlowing = target.hasGlowingTag();
+            state.autoTargetId = newId;
+            if (!state.autoTargetWasGlowing) {
+                target.setGlowingTag(true);
+            }
+        }
+        final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+        final float damage = ling == null ? 0.0F
+                : MetalShards.damageFor(ling) * MetalState.damageMultiplier(state.morph);
+        for (final MetalShardEntity shard : MetalShards.ownedBy(player)) {
+            if (shard.state() == MetalShardEntity.STATE_GUIDED) {
+                continue; // 玩家按住自由引导时让出手动控制
+            }
+            shard.startAuto();
+            shard.retargetAuto(newId);
+            shard.setMorph(state.morph);
+            shard.setDamage(damage);
+        }
+    }
+
+    /** 关掉自动攻击：清除高亮并让在外的片回位。 */
+    private static void stopAutoAttack(final ServerPlayer player, final MetalState.State state) {
+        releaseAutoHighlight(player, state);
+        for (final MetalShardEntity shard : MetalShards.ownedBy(player)) {
+            shard.stopAuto();
+        }
+    }
+
+    /** 准星指向的活物（不限于 Enemy：指着的铁傀儡/动物也能锁定；排除创造/旁观玩家）。 */
+    public static Entity findPointedTarget(final Player player) {
+        final double range = HeiTuning.d(HeiConfig.COMMON.metalAutoTargetRange, 24.0D);
+        final Vec3 eye = player.getEyePosition();
+        final Vec3 end = eye.add(player.getLookAngle().scale(range));
+        final AABB box = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.0D);
+        final EntityHitResult hit = ProjectileUtil.getEntityHitResult(player.level(), player, eye, end, box,
+                entity -> entity instanceof LivingEntity && entity != player && entity.isAlive()
+                        && !(entity instanceof Player other && (other.isCreative() || other.isSpectator())));
+        return hit != null ? hit.getEntity() : null;
+    }
+
+    /** 清掉高亮（跨维度时到所有维度找一遍），并复位锁定状态。 */
+    private static void releaseAutoHighlight(final ServerPlayer player, final MetalState.State state) {
+        if (state.autoTargetId >= 0 && !state.autoTargetWasGlowing) {
+            for (final ServerLevel level : player.server.getAllLevels()) {
+                final Entity old = level.getEntity(state.autoTargetId);
+                if (old != null) {
+                    old.setGlowingTag(false);
+                    break;
+                }
+            }
+        }
+        state.autoTargetId = -1;
+        state.autoTargetWasGlowing = false;
+    }
+
+    /** 清理自动索敌高亮（退出、重生、关模式时调用）。 */
+    public static void clearAutoTarget(final ServerPlayer player) {
+        final MetalState.State state = MetalState.peek(player);
+        if (state != null) {
+            releaseAutoHighlight(player, state);
+        }
+    }
+
+    /** 撞击后的引导冷却：基础 tick × (1 − 减免 × 熟练度/100)，最低 2 tick。 */
+    public static int autoHitCooldown(final Player player) {
+        final ILing ling = player.getCapability(LingCapability.LING).orElse(null);
+        final float mastery = ling == null ? 0.0F : ling.getMastery(MetalControl.MASTERY_KEY);
+        final double base = HeiTuning.d(HeiConfig.COMMON.metalAutoHitCooldownTicks, 20.0D);
+        final double reduction = HeiTuning.d(HeiConfig.COMMON.metalAutoHitCooldownMasteryReduction, 0.6D);
+        final double factor = Math.max(0.1D,
+                1.0D - reduction * Math.min(100.0F, Math.max(0.0F, mastery)) / 100.0D);
+        return (int) Math.max(2.0D, Math.round(base * factor));
+    }
+
+    /**
+     * 自动索敌兜底：先在搜索半径内找最近的敌对生物（{@code Enemy}），
      * 没有敌人时退而找最近的其他玩家（PvP）；不打被动动物。
+     * 玩家准星指向的实体由 {@link #findPointedTarget} 优先决定。
      */
     public static Entity findAutoTarget(final Player player) {
         final double range = HeiTuning.d(HeiConfig.COMMON.metalAutoTargetRange, 24.0D);
@@ -204,10 +319,6 @@ public final class MetalActions {
             }
         }
         return bestEnemy != null ? bestEnemy : bestPlayer;
-    }
-
-    private static int idOf(final Entity entity) {
-        return entity == null ? -1 : entity.getId();
     }
 
     /** 锁定准星前方的活物。 */
