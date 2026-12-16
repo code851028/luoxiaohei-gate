@@ -145,6 +145,18 @@ public final class HeiSettings {
         return HeiConfig.COMMON.fangcunTrapsPlayers.get();
     }
 
+    /** 金属片是否允许切穿薄脆方块（GameRule heiMetalBlockBreak：0 跟随配置，1 开，2 关）。 */
+    public static boolean metalBreakBlocks(final ServerLevel level) {
+        final int rule = level.getGameRules().getInt(HeiGameRules.METAL_BLOCK_BREAK);
+        if (rule == 1) {
+            return true;
+        }
+        if (rule == 2) {
+            return false;
+        }
+        return HeiTuning.b(HeiConfig.COMMON.metalBlockBreak, true);
+    }
+
     /** 全模组做功强度倍率（1.0 = 基准）。 */
     public static float workPowerScale(final ServerLevel level) {
         final int rule = level.getGameRules().getInt(HeiGameRules.WORK_POWER);

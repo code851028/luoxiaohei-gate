@@ -18,6 +18,7 @@ import net.minecraft.world.level.GameRules;
  *     <tr><td>{@code heiSpaceDestruction}</td><td>0/1/2</td><td>0 跟随配置，1 允许，2 禁止</td></tr>
  *     <tr><td>{@code heiPollenPlayers}</td><td>0/1/2</td><td>花粉是否影响玩家</td></tr>
  *     <tr><td>{@code heiFangcunPlayers}</td><td>0/1/2</td><td>方寸盒能否困玩家</td></tr>
+    <tr><td>{@code heiMetalBlockBreak}</td><td>0/1/2</td><td>金属片能否切穿薄脆方块（0 跟随配置）</td></tr>
  * </table>
  */
 public final class HeiGameRules {
@@ -40,6 +41,8 @@ public final class HeiGameRules {
             GameRules.register("heiWorkPower", GameRules.Category.MISC, GameRules.IntegerValue.create(0));
     public static final GameRules.Key<GameRules.IntegerValue> WORK_COST =
             GameRules.register("heiWorkCost", GameRules.Category.MISC, GameRules.IntegerValue.create(0));
+    public static final GameRules.Key<GameRules.IntegerValue> METAL_BLOCK_BREAK =
+            GameRules.register("heiMetalBlockBreak", GameRules.Category.MISC, GameRules.IntegerValue.create(0));
 
     private HeiGameRules() {
     }

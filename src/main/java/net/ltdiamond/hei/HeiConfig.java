@@ -115,6 +115,28 @@ public final class HeiConfig {
         public final ForgeConfigSpec.IntValue portalContactTicks;
         public final ForgeConfigSpec.BooleanValue portalBidirectional;
 
+        // ---- 金系金属片动量模型 ----
+        /** 剑形态质量。 */
+        public final ForgeConfigSpec.DoubleValue metalMassSword;
+        /** 镖形态质量。 */
+        public final ForgeConfigSpec.DoubleValue metalMassDart;
+        /** 盘形态质量。 */
+        public final ForgeConfigSpec.DoubleValue metalMassDisk;
+        /** 动量转击退的系数：Δv = p × 系数 / 目标质量。 */
+        public final ForgeConfigSpec.DoubleValue metalKnockbackFactor;
+        /** 单次击退 Δv 上限。 */
+        public final ForgeConfigSpec.DoubleValue metalKnockbackCap;
+        /** 伤害随动量衰减的下限（0.35 = 最多衰减到 35%）。 */
+        public final ForgeConfigSpec.DoubleValue metalMinDamageScale;
+        /** 可切穿方块的最大硬度。 */
+        public final ForgeConfigSpec.DoubleValue metalBlockBreakMaxHardness;
+        /** 切穿所需动量 = 硬度 × 该系数（最低 0.15）。 */
+        public final ForgeConfigSpec.DoubleValue metalBlockBreakMomentumFactor;
+        /** 飞行剩余动量低于此值就回位。 */
+        public final ForgeConfigSpec.DoubleValue metalMinFlightMomentum;
+        /** 金属片是否允许切穿薄脆方块（GameRule heiMetalBlockBreak 可覆盖）。 */
+        public final ForgeConfigSpec.BooleanValue metalBlockBreak;
+
         // ---- 每项做功的基础数值 ----
         public final WorkTuning lift;
         public final WorkTuning cut;
@@ -286,6 +308,39 @@ public final class HeiConfig {
             this.portalBidirectional = builder
                     .comment("用 Z/X/C 释放的一对传送门是否双向；G 创建的起点恒为单向。")
                     .define("portalBidirectional", true);
+            builder.pop();
+
+            builder.push("metal");
+            this.metalMassSword = builder
+                    .comment("【动量模型】剑形态质量。动量 p = 质量 × 速度。")
+                    .defineInRange("massSword", 1.6D, 0.05D, 10.0D);
+            this.metalMassDart = builder
+                    .comment("【动量模型】镖形态质量（轻、快）。")
+                    .defineInRange("massDart", 0.55D, 0.05D, 10.0D);
+            this.metalMassDisk = builder
+                    .comment("【动量模型】盘形态质量。")
+                    .defineInRange("massDisk", 1.0D, 0.05D, 10.0D);
+            this.metalKnockbackFactor = builder
+                    .comment("【动量模型】击退 Δv = 动量 × 系数 / 目标质量（目标质量 = 0.4 + 最大生命×0.12）。")
+                    .defineInRange("knockbackFactor", 0.5D, 0.0D, 5.0D);
+            this.metalKnockbackCap = builder
+                    .comment("【动量模型】单次击退的 Δv 上限（格/tick）。")
+                    .defineInRange("knockbackCap", 1.2D, 0.05D, 5.0D);
+            this.metalMinDamageScale = builder
+                    .comment("【动量模型】伤害随速度衰减的下限：伤害 × clamp(当前速度/满速, 下限, 1)。")
+                    .defineInRange("minDamageScale", 0.35D, 0.0D, 1.0D);
+            this.metalBlockBreakMaxHardness = builder
+                    .comment("【动量模型】可切穿方块的最大硬度（0.6 覆盖植物/树叶/玻璃/泥土/沙砾，石头1.5切不动）。")
+                    .defineInRange("blockBreakMaxHardness", 0.6D, 0.0D, 10.0D);
+            this.metalBlockBreakMomentumFactor = builder
+                    .comment("【动量模型】切穿方块所需动量 = max(0.15, 硬度 × 系数)。")
+                    .defineInRange("blockBreakMomentumFactor", 3.0D, 0.0D, 20.0D);
+            this.metalMinFlightMomentum = builder
+                    .comment("【动量模型】切穿后剩余动量低于此值，金属片回位。")
+                    .defineInRange("minFlightMomentum", 0.25D, 0.0D, 5.0D);
+            this.metalBlockBreak = builder
+                    .comment("金属片是否允许切穿薄脆方块（GameRule heiMetalBlockBreak：0 跟随这里，1 开，2 关）。")
+                    .define("breakBlocks", true);
             builder.pop();
         }
     }

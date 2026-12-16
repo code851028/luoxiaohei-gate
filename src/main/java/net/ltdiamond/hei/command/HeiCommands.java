@@ -367,6 +367,7 @@ public final class HeiCommands {
                     b.append(String.format(" auraScale=%.2f(r=%d)", HeiSettings.auraScale(level), rules.getInt(HeiGameRules.AURA_SCALE)));
                     b.append(String.format(" spaceAffinity=%.3f(r=%d)", HeiSettings.spaceAffinity(level), rules.getInt(HeiGameRules.SPACE_AFFINITY)));
                     b.append(String.format(" spaceDestruction=%s(r=%d)", HeiSettings.spaceDestruction(level), rules.getInt(HeiGameRules.SPACE_DESTRUCTION)));
+                    b.append(String.format(" metalBlockBreak=%s(r=%d)", HeiSettings.metalBreakBlocks(level), rules.getInt(HeiGameRules.METAL_BLOCK_BREAK)));
                     ctx.getSource().sendSuccess(() -> Component.literal(b.toString()), false);
                     return 1;
                 }))                .then(Commands.literal("mastery").executes(ctx -> {

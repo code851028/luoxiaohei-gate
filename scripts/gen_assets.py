@@ -7,11 +7,12 @@ ROOT = r"D:\code\luoxiaohei-gate\src\main\resources"
 ASSETS = os.path.join(ROOT, "assets", "hei")
 BLOCK_TEX = os.path.join(ASSETS, "textures", "block")
 ITEM_TEX = os.path.join(ASSETS, "textures", "item")
+ENTITY_TEX = os.path.join(ASSETS, "textures", "entity")
 BLOCKSTATES = os.path.join(ASSETS, "blockstates")
 BLOCK_MODELS = os.path.join(ASSETS, "models", "block")
 ITEM_MODELS = os.path.join(ASSETS, "models", "item")
 
-for d in (BLOCK_TEX, ITEM_TEX, BLOCKSTATES, BLOCK_MODELS, ITEM_MODELS):
+for d in (BLOCK_TEX, ITEM_TEX, ENTITY_TEX, BLOCKSTATES, BLOCK_MODELS, ITEM_MODELS):
     os.makedirs(d, exist_ok=True)
 
 STEM = (74, 120, 58, 255)
@@ -50,10 +51,14 @@ def draw_mushroom(cap):
 
 
 def draw_shard(color):
+    """金属片是长方形薄片：物品图标也用横向矩形板。"""
     img = new_image()
     d = ImageDraw.Draw(img)
-    d.polygon([(4, 13), (8, 2), (12, 12), (8, 10)], fill=color + (255,), outline=(90, 95, 105, 255))
-    d.point((7, 6), fill=(255, 255, 255, 220))
+    d.rectangle([3, 5, 13, 10], fill=color + (255,), outline=(90, 95, 105, 255))
+    d.line([(4, 6), (12, 6)], fill=(232, 236, 244, 255))
+    d.line([(4, 9), (12, 9)], fill=(120, 126, 136, 255))
+    d.point((6, 7), fill=(255, 255, 255, 230))
+    d.point((10, 8), fill=(255, 255, 255, 180))
     return img
 
 
@@ -367,6 +372,26 @@ print("textures at", BLOCK_TEX, ITEM_TEX)
 
 # ---- 空境系列方块（灵质空间） ----
 # 纯白、无噪声：文档要求「不参与光照阴影」，观感上就是一片白。
+def draw_metal_plate(color):
+    """金属片实体的长方形贴图（32x16）：纵向金属明暗 + 拉丝纹 + 四边描边 + 三道中脊线。"""
+    w, h = 32, 16
+    img = Image.new("RGBA", (w, h), color + (255,))
+    px = img.load()
+    r0, g0, b0 = color
+    for y in range(h):
+        t = 1.08 - 0.20 * (y / (h - 1))
+        for x in range(w):
+            streak = 1.03 if (x * 7 + y * 3) % 11 == 0 else 1.0
+            px[x, y] = (_clamp(r0 * t * streak), _clamp(g0 * t * streak), _clamp(b0 * t * streak), 255)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, w - 1, h - 1], outline=(88, 94, 104, 255))
+    d.line([(1, 1), (w - 2, 1)], fill=(232, 236, 244, 255))
+    d.line([(1, h - 2), (w - 2, h - 2)], fill=(120, 126, 136, 255))
+    for x in (8, 16, 24):
+        d.line([(x, 3), (x, h - 4)], fill=(138, 144, 154, 255))
+    return img
+
+
 def draw_void(color):
     img = Image.new("RGBA", (16, 16), color + (255,))
     d = ImageDraw.Draw(img)
@@ -415,3 +440,7 @@ for name, drawer, color, render_type in SOLID_BLOCKS:
                 "textures": {"all": "hei:block/" + name}})
     write_json(os.path.join(ITEM_MODELS, name + ".json"),
                {"parent": "hei:block/" + name})
+
+
+# 金属片实体的长方形贴图（客户端 MetalShardRenderer 直接绑定）
+draw_metal_plate((170, 175, 185)).save(os.path.join(ENTITY_TEX, "metal_shard.png"))
