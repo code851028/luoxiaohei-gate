@@ -204,7 +204,7 @@ GameRule 0 表示跟随配置（`heiWorkPower`/`heiWorkCost`/`heiAuraScale` 为�
 2. 用**测试开关**启动：`-Dhei.acceptVanillaClients=true`——让没有本模组的原版协议客户端
    （mineflayer 无头机器人）能连入；默认关闭（缺模组客户端注册表不一致，进来只会错乱）。
 3. `cd scripts/mc-test && npm install mineflayer && node smoke.js <OP玩家名>`。
-   脚本用聊天命令和自定义包（`hei:main` 的 Forge SimpleChannel 载荷）跑 20 项断言：
+   脚本用聊天命令和自定义包（`hei:main` 的 Forge SimpleChannel 载荷）跑 19 项断言：
    命令/管理员命令/空间进出/规则面板/传送门/金系/施法失败反馈/主属性限制，末行输出 `PASS=n FAIL=n`。
 4. RCON 排查：`node rcon.js "list" "execute in hei:lingzhi_space if block 0 63 0 hei:void_floor"`。
 5. 常见坑：

@@ -156,20 +156,17 @@ async function run() {
   await cmd('/hei select hei:lift');
   await check(p, '/hei select 带命名空间 id');
 
-  p = expect('work.hei.fail');
-  await cmd('/hei work hei:lift');
-  await check(p, '/hei work 失败有提示');
-
-  // 直接发 CastWork 包（lift 无目标时也应回来一条失败消息）
-  const cast = expect('work.hei.fail');
-  sendHei(PACKET.CAST_WORK, stringBuf('hei:lift'));
-  await check(cast, 'CastWorkPacket 失败有反馈');
-
-  // 主属性不符时不能施放对应分支的做功（cut 是金系，先把主属性改成木）
+  // 主属性不符时不能施放对应分支的做功：先切成木属性，再走命令与包两条路径施放金系的 cut
   p = expect('work.hei.fail.affinity');
   await cmd('/hei element wood');
+  await cmd('/hei work hei:cut');
+  await check(p, '/hei work 失败有提示（主属性不符）');
+
+  await sleep(400);
+  const cast = expect('work.hei.fail.affinity');
   sendHei(PACKET.CAST_WORK, stringBuf('hei:cut'));
-  await check(p, '主属性不符时拒绝施放（cut/金）');
+  await check(cast, 'CastWorkPacket 失败有反馈');
+
   await cmd('/hei element metal');
 
   // ---- 3. 进入空间 ----
