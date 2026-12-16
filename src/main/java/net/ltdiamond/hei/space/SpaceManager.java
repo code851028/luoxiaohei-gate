@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.UUID;
+
 /**
  * 进出灵质空间。
  *
@@ -38,7 +40,7 @@ public final class SpaceManager {
         final SpiritSpaceData data = SpiritSpaceData.get(player.server.overworld());
         final int slot = data.slotFor(player.getUUID());
         final BlockPos origin = SpiritSpace.originOf(slot);
-        ensurePlatform(spaceLevel, origin, roomRadius(player));
+        ensurePlatform(spaceLevel, origin, roomRadius(player), player.getUUID());
 
         data.setReturnPoint(player.getUUID(), player.level().dimension().location(), player.blockPosition());
         player.teleportTo(spaceLevel,
@@ -94,7 +96,7 @@ public final class SpaceManager {
         }
         final int slot = data.slotFor(owner.getUUID());
         final BlockPos origin = SpiritSpace.originOf(slot);
-        ensurePlatform(spaceLevel, origin, roomRadius(owner));
+        ensurePlatform(spaceLevel, origin, roomRadius(owner), owner.getUUID());
         data.setReturnPoint(visitor.getUUID(), visitor.level().dimension().location(), visitor.blockPosition());
         visitor.teleportTo(spaceLevel,
                 origin.getX() + 0.5D,
@@ -133,55 +135,117 @@ public final class SpaceManager {
     }
 
     /**
-     * 第一次进入时把白色空间搭出来；已有地面就跳过。
+     * 第一次进入时搭出白色空间；已有房间则（仅旧格局）修补一次边缘。
      *
-     * <p>形状（docs/01 5.3）：圆形、白色、空。</p>
+     * <p>形状（docs/01 5.3）：圆形、白色、空。几何（0.9.5 起）：</p>
      * <ul>
-     *     <li>地面：半径为 R 的空境平面圆盘；</li>
-     *     <li>墙壁与天花板：纯白色不透明的空境方块，高度 2R（贴合原著「白的、空的」）；</li>
-     *     <li>内部除入口地板外不放任何东西，玩家自己建。</li>
+     *     <li>内部可视半径 R（R = clamp(空间半径, 8, 24)）；</li>
+     *     <li>地面：半径 R+2 的空境平面圆盘，一直铺到墙下，不会在地板与墙之间留环形缺口；</li>
+     *     <li>墙：R &lt; d ≤ R+2 的整圈空境方块（厚 2 格，斜向也不留缝），高 2R；</li>
+     *     <li>天花板：半径 R+2 的空境方块；内部除地板外不放任何东西，玩家自己建。</li>
      * </ul>
+     *
+     * <p>旧存档（0.9.4 及以前）建的房间没有记录半径，会在第一次进入时自动修补：
+     * 只补空气格，不覆盖玩家放置的方块。</p>
      */
-    private static void ensurePlatform(final ServerLevel level, final BlockPos origin, final int requestedRadius) {
+    private static void ensurePlatform(final ServerLevel level, final BlockPos origin,
+                                       final int requestedRadius, final UUID ownerId) {
         final BlockPos floor = origin.below();
+        final int radius = Math.max(8, Math.min(24, requestedRadius));
+        final SpiritSpaceData data = SpiritSpaceData.get(level.getServer().overworld());
         if (!level.getBlockState(floor).isAir()) {
+            // 已有房间：有半径记录说明已经是新格局，不再改动；否则是旧格局，修补一次
+            if (data.roomRadiusOf(ownerId).isPresent()) {
+                return;
+            }
+            final int legacyRadius = inferLegacyRadius(level, origin, radius);
+            buildShell(level, origin, legacyRadius, true);
+            data.setRoomRadius(ownerId, legacyRadius);
             return;
         }
-        final int radius = Math.max(8, Math.min(24, requestedRadius));
-        final int floorY = floor.getY();
-        final int topY = floorY + radius * 2;
+        buildShell(level, origin, radius, false);
+        data.setRoomRadius(ownerId, radius);
+        // 清掉旧版本可能残留的灯（以前入口上方放海晶灯）
+        level.setBlock(origin.above(3), Blocks.AIR.defaultBlockState(), 2);
+    }
 
+    /**
+     * 砌出房间外壳。
+     *
+     * @param onlyAir true = 只把空气格补成空境（修补旧房间），不覆盖玩家放的东西
+     */
+    private static void buildShell(final ServerLevel level, final BlockPos origin,
+                                   final int radius, final boolean onlyAir) {
+        final int floorY = origin.getY() - 1;
+        final int topY = floorY + radius * 2;
+        final int outer = radius + 2;
+        final int innerSq = radius * radius;
+        final int outerSq = outer * outer;
         final BlockState floorState = ModBlocks.VOID_FLOOR.get().defaultBlockState();
         final BlockState wallState = ModBlocks.VOID_BLOCK.get().defaultBlockState();
 
-        // 地面圆盘
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                if (dx * dx + dz * dz <= radius * radius) {
-                    level.setBlock(floor.offset(dx, 0, dz), floorState, 2);
+        for (int dx = -outer; dx <= outer; dx++) {
+            for (int dz = -outer; dz <= outer; dz++) {
+                final int distanceSq = dx * dx + dz * dz;
+                if (distanceSq > outerSq) {
+                    continue;
                 }
-            }
-        }
-        // 外墙（圆柱）与天花板
-        final int wallRadius = radius + 1;
-        for (int y = floorY + 1; y <= topY; y++) {
-            for (int dx = -wallRadius - 1; dx <= wallRadius + 1; dx++) {
-                for (int dz = -wallRadius - 1; dz <= wallRadius + 1; dz++) {
-                    final double distance = Math.sqrt(dx * dx + dz * dz);
-                    if (Math.abs(distance - wallRadius) <= 0.5D) {
-                        level.setBlock(new BlockPos(origin.getX() + dx, y, origin.getZ() + dz), wallState, 2);
+                final int x = origin.getX() + dx;
+                final int z = origin.getZ() + dz;
+                // 地面：铺到墙下（d <= R+2），不再和墙之间留环形缺口
+                place(level, new BlockPos(x, floorY, z), floorState, onlyAir);
+                // 天花板：与墙同宽（d <= R+2）
+                place(level, new BlockPos(x, topY, z), wallState, onlyAir);
+                if (distanceSq > innerSq) {
+                    // 墙：R < d <= R+2 整圈，厚 2 格，斜向不留缝
+                    for (int y = floorY + 1; y <= topY; y++) {
+                        place(level, new BlockPos(x, y, z), wallState, onlyAir);
                     }
                 }
             }
         }
-        for (int dx = -wallRadius; dx <= wallRadius; dx++) {
-            for (int dz = -wallRadius; dz <= wallRadius; dz++) {
-                if (dx * dx + dz * dz <= wallRadius * wallRadius) {
-                    level.setBlock(new BlockPos(origin.getX() + dx, topY, origin.getZ() + dz), wallState, 2);
+    }
+
+    private static void place(final ServerLevel level, final BlockPos pos,
+                              final BlockState state, final boolean onlyAir) {
+        if (onlyAir && !level.getBlockState(pos).isAir()) {
+            return;
+        }
+        level.setBlock(pos, state, 2);
+    }
+
+    /**
+     * 推断旧房间（0.9.5 之前、没有半径记录）的内部半径 R：
+     * 先看原点正上方 2R 处的天花板，再看地面空境平面最远的一格，最后退回当前空间半径。
+     */
+    private static int inferLegacyRadius(final ServerLevel level, final BlockPos origin, final int fallback) {
+        final int floorY = origin.getY() - 1;
+        final BlockState ceiling = ModBlocks.VOID_BLOCK.get().defaultBlockState();
+        for (int y = floorY + 1; y <= floorY + 50; y++) {
+            if (level.getBlockState(new BlockPos(origin.getX(), y, origin.getZ())).is(ceiling.getBlock())) {
+                final int r = (y - floorY) / 2;
+                if ((y - floorY) % 2 == 0 && r >= 8 && r <= 24) {
+                    return r;
                 }
             }
         }
-        // 清掉旧版本可能残留的灯（以前入口上方放海晶灯）
-        level.setBlock(origin.above(3), Blocks.AIR.defaultBlockState(), 2);
+        final BlockState floorState = ModBlocks.VOID_FLOOR.get().defaultBlockState();
+        int best = 0;
+        for (int dx = -24; dx <= 24; dx++) {
+            for (int dz = -24; dz <= 24; dz++) {
+                if (dx * dx + dz * dz <= 24 * 24
+                        && level.getBlockState(new BlockPos(origin.getX() + dx, floorY, origin.getZ() + dz))
+                        .is(floorState.getBlock())) {
+                    best = Math.max(best, dx * dx + dz * dz);
+                }
+            }
+        }
+        if (best > 0) {
+            final int r = (int) Math.round(Math.sqrt(best));
+            if (r >= 8 && r <= 24) {
+                return r;
+            }
+        }
+        return fallback;
     }
 }

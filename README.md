@@ -7,7 +7,7 @@
 - 包名：`net.ltdiamond.hei`
 - 作者：LtDiamond
 - 平台：Minecraft 1.20.1 / Forge 47.x（开发用 47.2.20，已在本机 47.4.28 客户端与 47.4.28 服务端实测）
-- 当前版本：**0.9.4**（构建产物见 Actions 的 `hei-jar` artifact，或本地 `build/libs/`）
+- 当前版本：**0.9.5**（构建产物见 Actions 的 `hei-jar` artifact，或本地 `build/libs/`）
 - 仓库：<https://github.com/code851028/luoxiaohei-gate>
 
 ---

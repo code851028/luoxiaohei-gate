@@ -33,6 +33,8 @@ public class SpiritSpaceData extends SavedData {
     private final Map<UUID, Set<UUID>> visitors = new HashMap<>();
     private final Map<UUID, SpaceGravity> gravities = new HashMap<>();
     private final Map<UUID, SpaceGravityDirection> directions = new HashMap<>();
+    /** 已建好的房间半径（存在即表示已是 0.9.5 的新格局；旧存档没有这条记录）。 */
+    private final Map<UUID, Integer> roomRadii = new HashMap<>();
     private int nextSlot;
 
     public static SpiritSpaceData get(final ServerLevel overworld) {
@@ -103,6 +105,20 @@ public class SpiritSpaceData extends SavedData {
     public boolean isVisitor(final UUID owner, final UUID player) {
         final Set<UUID> set = this.visitors.get(owner);
         return set != null && set.contains(player);
+    }
+
+    // ---- 房间 ----
+
+    /** 房间半径；旧存档（0.9.5 之前建的房间）没有记录，返回空。 */
+    public java.util.Optional<Integer> roomRadiusOf(final UUID owner) {
+        return java.util.Optional.ofNullable(this.roomRadii.get(owner));
+    }
+
+    public void setRoomRadius(final UUID owner, final int radius) {
+        if (this.roomRadii.getOrDefault(owner, -1) != radius) {
+            this.roomRadii.put(owner, radius);
+            this.setDirty();
+        }
     }
 
     // ---- 空间规则 ----
@@ -176,6 +192,15 @@ public class SpiritSpaceData extends SavedData {
             directionList.add(one);
         });
         tag.put("directions", directionList);
+
+        final ListTag roomList = new ListTag();
+        this.roomRadii.forEach((id, radius) -> {
+            final CompoundTag one = new CompoundTag();
+            one.putUUID("owner", id);
+            one.putInt("radius", radius);
+            roomList.add(one);
+        });
+        tag.put("rooms", roomList);
         return tag;
     }
 
@@ -217,6 +242,11 @@ public class SpiritSpaceData extends SavedData {
             final CompoundTag one = directions.getCompound(i);
             data.directions.put(one.getUUID("owner"),
                     SpaceGravityDirection.byName(one.getString("direction")));
+        }
+        final ListTag rooms = tag.getList("rooms", Tag.TAG_COMPOUND);
+        for (int i = 0; i < rooms.size(); i++) {
+            final CompoundTag one = rooms.getCompound(i);
+            data.roomRadii.put(one.getUUID("owner"), one.getInt("radius"));
         }
         return data;
     }
