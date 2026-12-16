@@ -253,7 +253,7 @@ public final class HeiCommands {
                             return 1;
                         }))
                         .then(Commands.literal("invite")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", StringArgumentType.greedyString())
                                         .suggests(PLAYER_TARGET_SUGGESTIONS)
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
@@ -265,7 +265,7 @@ public final class HeiCommands {
                                             return 1;
                                         })))
                         .then(Commands.literal("revoke")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", StringArgumentType.greedyString())
                                         .suggests(PLAYER_TARGET_SUGGESTIONS)
                                         .executes(ctx -> {
                                             final ServerPlayer owner = ctx.getSource().getPlayerOrException();
@@ -277,7 +277,7 @@ public final class HeiCommands {
                                             return 1;
                                         })))
                         .then(Commands.literal("visit")
-                                .then(Commands.argument("target", StringArgumentType.string())
+                                .then(Commands.argument("target", StringArgumentType.greedyString())
                                         .suggests(PLAYER_TARGET_SUGGESTIONS)
                                         .executes(ctx -> {
                                             final ServerPlayer visitor = ctx.getSource().getPlayerOrException();
