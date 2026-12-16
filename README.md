@@ -1,6 +1,7 @@
 # 罗小黑战记：众生之门（Minecraft Forge 1.20.1）
 @AI Generate Tips: 
  - Model :DeepSeek
+ ---
 同人模组。当前阶段 **P1「世界地基」**：只还原世界观与原作中的小物品，暂不做会馆、原作人物、场景与众生之门副本。
 
 - 模组 id：`hei`
