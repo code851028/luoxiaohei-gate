@@ -46,6 +46,8 @@ public final class MetalState {
     public static final class State {
         public boolean guiding;
         public boolean formation;
+        /** 自动索敌开关（> 键），开启后发射自动选最近的敌人。 */
+        public boolean autoTarget;
         public int morph = MORPH_SWORD;
         public int trackId = -1;
     }

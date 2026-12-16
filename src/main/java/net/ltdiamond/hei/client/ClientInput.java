@@ -94,6 +94,9 @@ public final class ClientInput {
         while (HeiKeyMappings.METAL_TRACK.consumeClick()) {
             sendMetalMode(MetalControlMode.TRACK.ordinal(), true);
         }
+        while (HeiKeyMappings.METAL_AUTO_TARGET.consumeClick()) {
+            sendMetalMode(MetalControlMode.AUTO_TARGET.ordinal(), true);
+        }
         final boolean guideDown = HeiKeyMappings.METAL_GUIDE.isDown();
         if (guideDown != guideHeld) {
             guideHeld = guideDown;

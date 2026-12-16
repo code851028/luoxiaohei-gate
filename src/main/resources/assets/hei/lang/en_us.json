@@ -162,5 +162,11 @@
   "key.hei.space_toggle": "Enter / leave spirit space (O)",
   "work.hei.fail.affinity": "Your Yuling element does not match this work",
   "work.hei.fail.space_affinity": "Space affinity is required for this work",
-  "screen.hei.locked": " (locked)"
+  "screen.hei.locked": " (locked)",
+  "key.hei.metal_auto_target": "Metal: auto target (./>)",
+  "metal.hei.auto_target": "Auto target",
+  "metal.hei.auto_on": "Auto target: ON",
+  "metal.hei.auto_off": "Auto target: OFF",
+  "metal.hei.no_ling": "Not enough ling",
+  "metal.hei.out_of_ling": "Out of ling — metal shards fall out of control"
 }

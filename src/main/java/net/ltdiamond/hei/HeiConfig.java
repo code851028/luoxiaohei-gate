@@ -136,6 +136,18 @@ public final class HeiConfig {
         public final ForgeConfigSpec.DoubleValue metalMinFlightMomentum;
         /** 金属片是否允许切穿薄脆方块（GameRule heiMetalBlockBreak 可覆盖）。 */
         public final ForgeConfigSpec.BooleanValue metalBlockBreak;
+        /** 每片每秒维持金属片悬浮的灵力消耗。 */
+        public final ForgeConfigSpec.DoubleValue metalUpkeepPerShardSecond;
+        /** 主动状态（飞行/引导/编阵）的维持消耗倍率。 */
+        public final ForgeConfigSpec.DoubleValue metalActiveUpkeepMultiplier;
+        /** 发射时每片耗灵。 */
+        public final ForgeConfigSpec.DoubleValue metalLaunchCostPerShard;
+        /** 右键收一片入阵的耗灵。 */
+        public final ForgeConfigSpec.DoubleValue metalCollectCostPerShard;
+        /** 编阵自动攻击一次的耗灵。 */
+        public final ForgeConfigSpec.DoubleValue metalFormationAttackCost;
+        /** 自动索敌的搜索半径（格）。 */
+        public final ForgeConfigSpec.DoubleValue metalAutoTargetRange;
 
         // ---- 每项做功的基础数值 ----
         public final WorkTuning lift;
@@ -341,6 +353,24 @@ public final class HeiConfig {
             this.metalBlockBreak = builder
                     .comment("金属片是否允许切穿薄脆方块（GameRule heiMetalBlockBreak：0 跟随这里，1 开，2 关）。")
                     .define("breakBlocks", true);
+            this.metalUpkeepPerShardSecond = builder
+                    .comment("【耗灵】每片金属片每秒维持控制消耗的灵力（环绕/回位）。创造模式不消耗。")
+                    .defineInRange("upkeepPerShardSecond", 0.2D, 0.0D, 100.0D);
+            this.metalActiveUpkeepMultiplier = builder
+                    .comment("【耗灵】主动状态（飞行/引导/编阵）的维持消耗倍率。")
+                    .defineInRange("activeUpkeepMultiplier", 1.5D, 0.0D, 20.0D);
+            this.metalLaunchCostPerShard = builder
+                    .comment("【耗灵】发射时每片金属片的灵力消耗（全部发射不够则整次失败）。")
+                    .defineInRange("launchCostPerShard", 0.8D, 0.0D, 100.0D);
+            this.metalCollectCostPerShard = builder
+                    .comment("【耗灵】右键收一片金属片入阵的灵力消耗。")
+                    .defineInRange("collectCostPerShard", 0.8D, 0.0D, 100.0D);
+            this.metalFormationAttackCost = builder
+                    .comment("【耗灵】编阵自动切割一次目标的灵力消耗。")
+                    .defineInRange("formationAttackCost", 0.3D, 0.0D, 100.0D);
+            this.metalAutoTargetRange = builder
+                    .comment("【自动索敌】搜索半径（格）。优先敌对生物，其次其他玩家。")
+                    .defineInRange("autoTargetRange", 24.0D, 1.0D, 64.0D);
             builder.pop();
         }
     }

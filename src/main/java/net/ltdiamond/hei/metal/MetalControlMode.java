@@ -23,13 +23,15 @@ import net.minecraft.world.entity.player.Player;
  *     <li>{@code H} 自由引导：<b>按住</b>，金属片跟随准星所指的位置飞行；</li>
  *     <li>{@code B} 编阵：环绕收拢成阵，自动切割靠近的敌人；</li>
  *     <li>{@code N} 变形：剑 / 镖 / 盘 三态循环（影响伤害、速度、环绕半径）；</li>
- *     <li>{@code U} 追踪：锁定准星前方的活物，下一次发射会拐弯追过去。</li>
+ *     <li>{@code U} 追踪：锁定准星前方的活物，下一次发射会拐弯追过去；</li>
+ *     <li>{@code ./&gt;} 自动索敌：开关式，开启后发射会自动锁定范围内最近的敌对生物
+ *         （没有敌人时退而锁定其他玩家），目标死亡/丢失会自动重新索敌。</li>
  * </ul>
  *
  * <p>另外手持金属片物品：右键收一片入阵（悬浮），潜行右键全部射出。
  * 键位与物品操作并存，互不替代。</p>
  *
- * <p>{@code keyCode} 使用 GLFW 键值常量（J=74, L=76, H=72, B=66, N=78, U=85）。
+ * <p>{@code keyCode} 使用 GLFW 键值常量（J=74, L=76, H=72, B=66, N=78, U=85, .&gt;=46）。
  * 这里刻意不 import GLFW，避免服务端类加载问题。</p>
  */
 public enum MetalControlMode {
@@ -45,7 +47,9 @@ public enum MetalControlMode {
     /** 变形：切换金属片形态（剑 / 镖 / 盘）。 */
     MORPH("morph", 78, 60.0F),
     /** 追踪：下一发金属片锁定目标。 */
-    TRACK("track", 85, 80.0F);
+    TRACK("track", 85, 80.0F),
+    /** 自动索敌：开启后发射会自动锁定范围内最近的敌人。 */
+    AUTO_TARGET("auto_target", 46, 0.0F);
 
     private final String id;
     private final int keyCode;

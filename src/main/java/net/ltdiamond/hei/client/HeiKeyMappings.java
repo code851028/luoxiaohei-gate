@@ -81,6 +81,9 @@ public final class HeiKeyMappings {
             "key.hei.metal_morph", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.hei");
     public static final KeyMapping METAL_TRACK = new KeyMapping(
             "key.hei.metal_track", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, "key.categories.hei");
+    /** 自动索敌开关（./> 键）。 */
+    public static final KeyMapping METAL_AUTO_TARGET = new KeyMapping(
+            "key.hei.metal_auto_target", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, "key.categories.hei");
 
     /** 灵质空间规则面板（仅在灵质空间维度里可打开）。 */
     public static final KeyMapping SPACE_RULES = new KeyMapping(
@@ -108,6 +111,7 @@ public final class HeiKeyMappings {
         event.register(METAL_FORMATION);
         event.register(METAL_MORPH);
         event.register(METAL_TRACK);
+        event.register(METAL_AUTO_TARGET);
         event.register(SPACE_RULES);
         event.register(SPACE_TOGGLE);
     }

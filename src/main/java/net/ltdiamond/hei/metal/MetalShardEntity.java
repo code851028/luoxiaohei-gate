@@ -1,5 +1,10 @@
 package net.ltdiamond.hei.metal;
 
+import net.ltdiamond.hei.HeiConfig;
+import net.ltdiamond.hei.config.HeiTuning;
+import net.ltdiamond.hei.ling.ILing;
+import net.ltdiamond.hei.ling.LingCapability;
+import net.ltdiamond.hei.ling.LingEvents;
 import net.ltdiamond.hei.registry.ModEntities;
 import net.ltdiamond.hei.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -9,8 +14,10 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -57,6 +64,8 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
     private static final float GUIDE_DAMAGE_FACTOR = 0.5F;
     /** 引导时同一目标再次受击的冷却（tick）。 */
     private static final int GUIDE_HIT_COOLDOWN = 12;
+    /** 维持耗灵的结算间隔（tick）。 */
+    private static final int UPKEEP_INTERVAL = 20;
 
     /** 同步给客户端：当前形态（渲染形状与大小）。 */
     private static final EntityDataAccessor<Integer> DATA_MORPH =
@@ -232,12 +241,54 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             return;
         }
 
+        // 控制金属片属于御灵做功：每片每秒维持都要扣灵力，不够就失控落地
+        if (!this.chargeUpkeep(owner)) {
+            return;
+        }
+
         switch (this.state) {
             case STATE_FLYING -> this.tickFlying(server, owner);
             case STATE_RETURNING -> this.tickReturning(owner);
             case STATE_GUIDED -> this.tickGuided(server, owner);
             default -> this.tickOrbit(owner);
         }
+    }
+
+    /**
+     * 维持耗灵：每片每秒（20 tick）扣一次；飞行/引导/编阵按主动倍率。
+     * 创造模式不扣；灵力不够时把灵力压到 0、提示玩家并让这片失控落地。
+     */
+    private boolean chargeUpkeep(final Player owner) {
+        if (owner.getAbilities().instabuild) {
+            return true;
+        }
+        if ((this.tickCount + this.orbitIndex * 3) % UPKEEP_INTERVAL != 0) {
+            return true;
+        }
+        final ILing ling = owner.getCapability(LingCapability.LING).orElse(null);
+        if (ling == null) {
+            return true;
+        }
+        final boolean active = this.state == STATE_FLYING || this.state == STATE_GUIDED
+                || MetalState.of(owner).formation;
+        double cost = HeiTuning.d(HeiConfig.COMMON.metalUpkeepPerShardSecond, 0.2D);
+        if (active) {
+            cost *= HeiTuning.d(HeiConfig.COMMON.metalActiveUpkeepMultiplier, 1.5D);
+        }
+        if (ling.getLing() < cost) {
+            ling.setLing(0.0F);
+            if (owner instanceof ServerPlayer player) {
+                LingEvents.syncTo(player);
+                player.displayClientMessage(Component.translatable("metal.hei.out_of_ling"), true);
+            }
+            this.dropAndDiscard();
+            return false;
+        }
+        ling.setLing(ling.getLing() - (float) cost);
+        if (owner instanceof ServerPlayer player) {
+            LingEvents.syncTo(player);
+        }
+        return true;
     }
 
     private void tickGuided(final ServerLevel server, final Player owner) {
@@ -291,6 +342,12 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
             server.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(),
                     1, 0.02D, 0.02D, 0.02D, 0.0D);
         }
+        // 引导飞行音：低音量的破浪声，按片序错开音高
+        if (this.tickCount % 8 == 0) {
+            server.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 0.08F,
+                    1.9F + (this.orbitIndex % 4) * 0.05F);
+        }
     }
 
     private void tickOrbit(final Player owner) {
@@ -336,12 +393,36 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         if (nearest == null) {
             return;
         }
+        // 编阵切割也耗灵：不够就不切（避免无消耗白嫖）
+        if (!owner.getAbilities().instabuild) {
+            final ILing ling = owner.getCapability(LingCapability.LING).orElse(null);
+            if (ling == null) {
+                return;
+            }
+            final double cost = HeiTuning.d(HeiConfig.COMMON.metalFormationAttackCost, 0.3D);
+            if (ling.getLing() < cost) {
+                return;
+            }
+            ling.setLing(ling.getLing() - (float) cost);
+            if (owner instanceof ServerPlayer player) {
+                LingEvents.syncTo(player);
+            }
+        }
         nearest.hurt(server.damageSources().thrown(this, owner),
                 Math.max(0.5F, this.damage * MetalActions.FORMATION_DAMAGE));
         this.spark(server, nearest.getEyePosition());
+        server.playSound(null, nearest.getX(), nearest.getY(), nearest.getZ(),
+                SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.25F, 1.6F);
     }
 
     private void tickFlying(final ServerLevel server, final Player owner) {
+        // 自动索敌：开启时目标丢失/死亡就重新选最近的敌人
+        if (MetalState.of(owner).autoTarget) {
+            final Entity current = this.trackId >= 0 ? server.getEntity(this.trackId) : null;
+            if (current == null || !current.isAlive() || current == owner) {
+                this.trackId = idOf(MetalActions.findAutoTarget(owner));
+            }
+        }
         Vec3 movement = this.getDeltaMovement();
         if (movement.lengthSqr() < 0.0001D) {
             movement = owner.getLookAngle().scale(MetalPhysics.nominalSpeed(this.morph()));
@@ -403,9 +484,9 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
                 this.faceDirection(next);
                 return;
             }
-            // 切不动：弹回 + 火花 + 金属声
+            // 切不动：弹回 + 火花 + 金属撞击声
             this.spark(server, blockHit.getLocation());
-            server.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.5F, 1.25F);
+            server.playSound(null, pos, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 0.55F, 1.2F);
             this.toReturning();
             return;
         }
@@ -417,6 +498,12 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         // 拖尾：飞行中留一串电火花，远处也看得见片往哪儿飞
         server.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                 this.getX(), this.getY(), this.getZ(), 2, 0.06D, 0.06D, 0.06D, 0.01D);
+        // 飞行音：低音量破浪声（多片时按片序错开音高，不糊成一片）
+        if (this.tickCount % 5 == 0) {
+            server.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.TRIDENT_RIPTIDE_1, SoundSource.PLAYERS, 0.12F,
+                    1.7F + (this.orbitIndex % 4) * 0.05F);
+        }
 
         if (this.stateTicks > FLY_TIMEOUT) {
             this.toReturning();
@@ -440,16 +527,17 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         if (hurt) {
             MetalPhysics.applyKnockback(living, velocity, this.morph());
             this.spark(server, living.getEyePosition());
-            server.playSound(null, living.blockPosition(), SoundEvents.ARROW_HIT,
-                    SoundSource.PLAYERS, 0.4F, 1.6F);
+            server.playSound(null, living.blockPosition(), SoundEvents.TRIDENT_HIT,
+                    SoundSource.PLAYERS, 0.55F, 1.35F);
         }
         return hurt;
     }
 
     /** 切穿方块时的火花 + 金属声（方块本身的破碎音效/粒子由 destroyBlock 处理）。 */
     private void blockHitEffects(final ServerLevel server, final double x, final double y, final double z) {
+        // 切穿：挥斩声 + 电火花（方块本身破碎音效由 destroyBlock 负责）
         server.playSound(null, new BlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z)),
-                SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.35F, 1.7F);
+                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.35F, 1.6F);
         server.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 8, 0.15D, 0.15D, 0.15D, 0.05D);
     }
 
@@ -492,6 +580,10 @@ public class MetalShardEntity extends Projectile implements ItemSupplier {
         final double horizontal = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         this.setYRot((float) (Mth.atan2(-dir.x, dir.z) * 180.0F / Math.PI));
         this.setXRot((float) (-Mth.atan2(dir.y, horizontal) * 180.0F / Math.PI));
+    }
+
+    private static int idOf(final Entity entity) {
+        return entity == null ? -1 : entity.getId();
     }
 
     private void spark(final ServerLevel server, final Vec3 at) {

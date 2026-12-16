@@ -1,13 +1,19 @@
 package net.ltdiamond.hei.metal;
 
+import net.ltdiamond.hei.HeiConfig;
+import net.ltdiamond.hei.config.HeiTuning;
 import net.ltdiamond.hei.ling.ILing;
 import net.ltdiamond.hei.ling.LingCapability;
+import net.ltdiamond.hei.ling.LingEvents;
 import net.ltdiamond.hei.ling.YulingLing;
 import net.ltdiamond.hei.work.Element;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -69,32 +75,59 @@ public final class MetalActions {
                     lockTrack(player);
                 }
             }
+            case AUTO_TARGET -> {
+                if (active) {
+                    toggleAutoTarget(player);
+                }
+            }
         }
     }
 
-    /** 发射全部金属片（会带上当前形态与追踪目标）。 */
+    /** 发射全部金属片（会带上当前形态与追踪目标；消耗灵力并播放射出音效）。 */
     public static void launchAll(final ServerPlayer player, final ILing ling) {
         final List<MetalShardEntity> shards = MetalShards.ownedBy(player);
         if (shards.isEmpty()) {
             message(player, "metal.hei.no_shard");
             return;
         }
+        // 控制金属片属于御灵做功：发射每片都要耗灵（创造模式不扣）
+        if (!player.getAbilities().instabuild) {
+            final double cost = HeiTuning.d(HeiConfig.COMMON.metalLaunchCostPerShard, 0.8D) * shards.size();
+            if (ling.getLing() < cost) {
+                message(player, "metal.hei.no_ling");
+                return;
+            }
+            ling.setLing(ling.getLing() - (float) cost);
+            LingEvents.syncTo(player);
+        }
         final MetalState.State state = MetalState.of(player);
         final float damage = MetalShards.damageFor(ling) * MetalState.damageMultiplier(state.morph);
         final Vec3 direction = player.getLookAngle();
+        // 自动索敌：开启时忽略手动目标，发射瞬间重新选最近的敌人
+        final int targetId = state.autoTarget ? idOf(findAutoTarget(player)) : state.trackId;
         for (final MetalShardEntity shard : shards) {
             shard.setDamage(damage);
             shard.setMorph(state.morph);
-            shard.setTrackId(state.trackId);
+            shard.setTrackId(targetId);
             shard.launch(direction);
         }
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 0.45F, 1.5F);
         ling.addMastery(MetalControl.MASTERY_KEY, 0.15F);
     }
 
     /** 召回所有在外的金属片。 */
     public static void recallAll(final ServerPlayer player) {
+        boolean any = false;
         for (final MetalShardEntity shard : MetalShards.ownedBy(player)) {
+            if (shard.state() != MetalShardEntity.STATE_ORBIT) {
+                any = true;
+            }
             shard.recall();
+        }
+        if (any) {
+            player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.4F, 1.4F);
         }
     }
 
@@ -130,6 +163,51 @@ public final class MetalActions {
             shard.setMorph(state.morph);
         }
         message(player, MetalState.morphKey(state.morph));
+    }
+
+    /** 自动索敌开关。 */
+    public static void toggleAutoTarget(final ServerPlayer player) {
+        final MetalState.State state = MetalState.of(player);
+        state.autoTarget = !state.autoTarget;
+        message(player, state.autoTarget ? "metal.hei.auto_on" : "metal.hei.auto_off");
+    }
+
+    /**
+     * 自动索敌：先在搜索半径内找最近的敌对生物（{@code Enemy}），
+     * 没有敌人时退而找最近的其他玩家（PvP）；不打被动动物。
+     */
+    public static Entity findAutoTarget(final Player player) {
+        final double range = HeiTuning.d(HeiConfig.COMMON.metalAutoTargetRange, 24.0D);
+        final double rangeSqr = range * range;
+        LivingEntity bestEnemy = null;
+        double bestEnemySqr = Double.MAX_VALUE;
+        LivingEntity bestPlayer = null;
+        double bestPlayerSqr = Double.MAX_VALUE;
+        for (final LivingEntity candidate : player.level().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(range),
+                entity -> entity != player && entity.isAlive()
+                        && !(entity instanceof Player other && (other.isCreative() || other.isSpectator())))) {
+            final double distanceSqr = candidate.distanceToSqr(player);
+            if (distanceSqr > rangeSqr) {
+                continue;
+            }
+            if (candidate instanceof net.minecraft.world.entity.monster.Enemy) {
+                if (distanceSqr < bestEnemySqr) {
+                    bestEnemySqr = distanceSqr;
+                    bestEnemy = candidate;
+                }
+            } else if (candidate instanceof Player) {
+                if (distanceSqr < bestPlayerSqr) {
+                    bestPlayerSqr = distanceSqr;
+                    bestPlayer = candidate;
+                }
+            }
+        }
+        return bestEnemy != null ? bestEnemy : bestPlayer;
+    }
+
+    private static int idOf(final Entity entity) {
+        return entity == null ? -1 : entity.getId();
     }
 
     /** 锁定准星前方的活物。 */
